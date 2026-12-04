@@ -1,0 +1,17 @@
+ABSENSI QR SMPN 10 MALUKU TENGAH - VERSI FINAL (PWA)
+
+Isi folder (jangan ada yang dihapus):
+  11 berkas, semuanya di satu tingkat tanpa subfolder (index.html, extras.js, sw.js, manifest.webmanifest, panduan-instal.html, dan 5 gambar .png)
+
+Cara memasang:
+  1. Unggah SEMUA berkas ini ke hosting https (mis. app.netlify.com/drop).
+  2. Buka alamatnya di HP, lalu ikuti panduan-instal.html (Android / iPhone).
+
+Catatan:
+  - Kamera pemindai hanya jalan di alamat https://.
+  - Data tersimpan di HP yang dipakai. Pindahkan lewat Pengaturan > Unduh cadangan.
+  - Saat memperbarui aplikasi, naikkan nomor versi pada sw.js (baris V = ...).
+
+Catatan v5.3:
+  - Aplikasi dimulai kosong. Admin (ADM-01) mengisi siswa, WA orang tua, kode QR, guru, kepala sekolah, petugas, dan kode masuk semua akun.
+  - Data tersimpan per HP. Akun yang dibuat admin hanya bisa masuk di HP yang memuat data itu (pindahkan lewat cadangan).
