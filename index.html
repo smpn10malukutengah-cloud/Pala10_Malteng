@@ -324,6 +324,12 @@ body[data-role=wali][data-page]{--a1:#9a3412;--a2:#c2410c;--a3:#fde047}
   <select id="cst"><option>Hadir</option><option>Terlambat</option><option>Izin</option><option>Sakit</option><option value="Dinas">Dinas / Lomba</option></select>
   <textarea id="cr" rows="3" placeholder="Alasan koreksi (wajib), mis. surat izin diterima" required></textarea>
   <button class="bp">Simpan koreksi</button></form></div></div>
+<div id="repM" class="mb"><div class="mx" style="max-width:480px"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Ubah laporan</h2><button class="bs sm" onclick="closeM('repM')">Tutup</button></div>
+ <form onsubmit="repSave(event)" style="display:flex;flex-direction:column;gap:10px"><input type="hidden" id="reId">
+  <label>Judul<input id="reC" required></label>
+  <label>Isi laporan<textarea id="reT" rows="8" required></textarea></label>
+  <p class="mu" id="reNote" style="font-size:13px"></p>
+  <button class="bp">Simpan perubahan</button></form></div></div>
 <div id="qrm" class="mb"><div class="mx" style="max-width:340px;text-align:center"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Kartu QR</h2><button class="bs sm" onclick="closeM('qrm')">Tutup</button></div><div id="qrBox"></div><button class="bp" style="margin-top:12px" id="qrDlBtn">Unduh PNG</button></div></div>
 <div id="stuM" class="mb"><div class="mx" style="max-width:440px"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>Ubah data siswa</h2><button class="bs sm" onclick="closeM('stuM')">Tutup</button></div>
  <form onsubmit="stuSave(event)" style="display:flex;flex-direction:column;gap:10px"><input type="hidden" id="eO">
@@ -405,7 +411,7 @@ function overview(){const a=scoped(),c=k=>a.filter(s=>s.status===k).length;
  return '<div class="g2"><div class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">'+ring(pct())+'<div><h3>Kehadiran hari ini</h3><p class="mu">Hadir '+c("Hadir")+' • Terlambat '+c("Terlambat")+' • Izin '+c("Izin")+' • Sakit '+c("Sakit")+' • Dinas '+c("Dinas")+'</p></div></div><div class="card"><h3>Tren lima hari terakhir</h3>'+chart()+'</div></div>'}
 function table(edit){const a=scoped().filter(s=>(!fs||s.status===fs)&&(!fq||(s.name+s.nis).toLowerCase().includes(fq.toLowerCase())));
  return '<div class="card"><div class="row"><input id="fq" placeholder="Cari nama atau NIS" value="'+esc(fq)+'" oninput="fq=this.value;keepFocus()"><select onchange="fs=this.value;main()"><option value="">Semua status</option>'+["Hadir","Terlambat","Izin","Sakit","Dinas"].map(x=>'<option '+(fs===x?"selected":"")+'>'+x+'</option>').join("")+'</select>'+(edit===true?'<button class="bp sm" onclick="allPresent()">Tandai hadir sekelas</button>':'')+'</div><div class="tw"><table><thead><tr><th>NIS</th><th>Nama</th><th>Status</th><th>Jam</th><th>Catatan</th>'+(edit==="adm"?'<th>WA ortu</th><th>Kode QR</th>':'')+(edit?'<th>Aksi</th>':'')+'</tr></thead><tbody>'+
- (a.length?a.map(s=>'<tr><td>'+s.nis+'</td><td><div class="row" style="flex-wrap:nowrap;gap:8px">'+av(s.name)+'<b>'+esc(s.name)+'</b></div></td><td>'+badge(s.status)+'</td><td>'+s.time+'</td><td>'+esc(s.note)+'</td>'+(edit==="adm"?'<td>'+esc(s.wa)+'</td><td>'+esc(s.qrCode||s.nis)+'</td>':'')+(edit?'<td><div class="row">'+(edit==="adm"?'<button class="bs sm" onclick="stuEdit(\''+s.nis+'\')">Ubah</button>':'')+(edit===true?'<button class="bs sm" onclick="corr(\''+s.nis+'\')">Koreksi</button>':'')+'<button class="bs sm" onclick="del(\''+s.nis+'\')">Hapus</button></div></td>':'')+'</tr>').join(""):'<tr><td colspan="6" class="mu">Tidak ada siswa yang cocok dengan pencarian ini.</td></tr>')+'</tbody></table></div></div>'}
+ (a.length?a.map(s=>'<tr><td>'+esc(s.nis)+'</td><td><div class="row" style="flex-wrap:nowrap;gap:8px">'+av(s.name)+'<b>'+esc(s.name)+'</b></div></td><td>'+badge(s.status)+'</td><td>'+esc(s.time)+'</td><td>'+esc(s.note)+'</td>'+(edit==="adm"?'<td>'+esc(s.wa)+'</td><td>'+esc(s.qrCode||s.nis)+'</td>':'')+(edit?'<td><div class="row">'+(edit==="adm"?'<button class="bs sm" onclick="stuEdit(\''+s.nis+'\')">Ubah</button>':'')+(edit===true?'<button class="bs sm" onclick="corr(\''+s.nis+'\')">Koreksi</button>':'')+'<button class="bs sm" onclick="del(\''+s.nis+'\')">Hapus</button></div></td>':'')+'</tr>').join(""):'<tr><td colspan="6" class="mu">Tidak ada siswa yang cocok dengan pencarian ini.</td></tr>')+'</tbody></table></div></div>'}
 function keepFocus(){main();const e=$("fq");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
 function auditHTML(rs){const d=S.students.filter(s=>s.deleted);return '<div class="card" style="margin-bottom:16px"><h3>Riwayat perubahan data (hanya dibaca)</h3><div class="tw"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Data</th><th>Perubahan</th><th>Alasan</th></tr></thead><tbody>'+S.audit.map(a=>'<tr><td>'+esc(a.time)+'</td><td>'+esc(a.actor)+'</td><td>'+esc(a.target)+'</td><td>'+esc(a.o)+' → <b>'+esc(a.n)+'</b></td><td>'+esc(a.reason)+'</td></tr>').join("")+'</tbody></table></div></div><div class="card"><h3>Data yang dihapus</h3>'+(d.length?d.map(x=>'<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)"><span><b>'+esc(x.name)+'</b> ('+x.nis+')</span>'+(rs?'<button class="bs sm" onclick="restore(\''+x.nis+'\')">Pulihkan</button>':'<span class="mu">Dikelola admin</span>')+'</div>').join(""):'<p class="mu">Belum ada data yang dihapus. Data yang dihapus guru muncul di sini dan bisa dipulihkan admin.</p>')+'</div>'}
 function main(){document.body.setAttribute("data-page",tab);const r=S.currentUser.role,sp=S.sp,m=$("main"),a=act();
@@ -431,27 +437,27 @@ function main(){document.body.setAttribute("data-page",tab);const r=S.currentUse
   m.innerHTML=hero("Dashboard administrator",esc(sp.address)+" • NPSN "+esc(sp.npsn)+" • TA "+esc(sp.year))+'<div class="g4">'+stat(a.length,"Siswa aktif")+stat(S.users.length,"Akun terdaftar")+stat(S.wa.filter(w=>w.sent===true).length,"Pesan WA terkirim")+stat(S.reports.length,"Laporan masuk")+'</div>'+overview()+'<div class="card"><h3>Akun & kode akses</h3><div class="tw"><table><thead><tr><th>Kode</th><th>Nama</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+S.users.map(u=>'<tr><td><b>'+u.code+'</b></td><td>'+esc(u.name)+'</td><td>'+u.role+'</td><td>'+(u.active?"Aktif":"Nonaktif")+'</td><td><div class="row"><button class="bs sm" onclick="resetPw(\''+u.code+'\')">Reset sandi</button><button class="bs sm" onclick="toggleU(\''+u.code+'\')">'+(u.active?"Nonaktifkan":"Aktifkan")+'</button><button class="bs sm" style="color:var(--er)" onclick="delU(\''+u.code+'\')">Hapus</button></div></td></tr>').join("")+'</tbody></table></div></div>';return}
  if(r==="kepsek"){
   if(tab==="rekapkls"){m.innerHTML=kepsekKelasView();return}
-  m.innerHTML=hero("Dashboard kepala sekolah","Pantau kehadiran dan baca laporan dari guru.")+'<div class="g4">'+stat(a.filter(s=>s.status==="Hadir").length+"/"+a.length,"Siswa hadir tepat waktu")+stat(S.reports.length,"Total laporan")+stat(S.reports.filter(x=>x.status!=="Sudah dibaca").length,"Belum dibaca")+stat(S.reports.filter(x=>x.status==="Sudah dibaca").length,"Sudah dibaca")+'</div>'+overview()+'<div class="card"><h3 style="margin-bottom:10px">Laporan guru</h3>'+S.reports.map(x=>'<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><div><b>'+esc(x.teacher)+'</b> • '+esc(x.cs)+' ('+x.date+')</div><span class="bd s-Dinas">'+esc(x.status)+'</span></div><p style="margin-top:8px">'+esc(x.content)+'</p>'+(x.fb?'<p class="mu" style="margin-top:6px">Catatan kepsek: '+esc(x.fb)+'</p>':'')+'<div class="row" style="margin-top:10px"><button class="bs sm" onclick="rep(\''+x.id+'\',\'Sudah dibaca\')">Tandai sudah dibaca</button><button class="bs sm" onclick="rep(\''+x.id+'\',\'Catatan\')">Beri catatan</button></div></div>').join("")+'</div>';return}
+  m.innerHTML=hero("Dashboard kepala sekolah","Pantau kehadiran dan baca laporan dari guru.")+'<div class="g4">'+stat(a.filter(s=>s.status==="Hadir").length+"/"+a.length,"Siswa hadir tepat waktu")+stat(S.reports.length,"Total laporan")+stat(S.reports.filter(x=>x.status!=="Sudah dibaca").length,"Belum dibaca")+stat(S.reports.filter(x=>x.status==="Sudah dibaca").length,"Sudah dibaca")+'</div>'+overview()+'<div class="card"><h3 style="margin-bottom:10px">Laporan guru</h3>'+S.reports.map(x=>'<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><div><b>'+esc(x.teacher)+'</b> • '+esc(x.cs)+' ('+x.date+')'+(x.edited?' <span class="bd s-Izin">Diedit '+esc(x.edited)+'</span>':'')+'</div><span class="bd s-Dinas">'+esc(x.status)+'</span></div><p style="margin-top:8px">'+esc(x.content)+'</p>'+(x.fb?'<p class="mu" style="margin-top:6px">Catatan kepsek: '+esc(x.fb)+'</p>':'')+'<div class="row" style="margin-top:10px"><button class="bs sm" onclick="rep(\''+x.id+'\',\'Sudah dibaca\')">Tandai sudah dibaca</button><button class="bs sm" onclick="rep(\''+x.id+'\',\'Catatan\')">Beri catatan</button></div></div>').join("")+'</div>';return}
  if(r==="guru"||r==="wali"){
   if(tab==="kirimwa"){m.innerHTML=waSendView();return}
-  if(tab==="lapor"){m.innerHTML='<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Kirim laporan ke kepala sekolah</h3><p class="mu" style="margin-bottom:10px">Laporan langsung diterima kepala sekolah. Tidak perlu menunggu persetujuan.</p><form onsubmit="sendRep(event)" style="display:flex;flex-direction:column;gap:10px"><input id="rc" value="'+esc((S.currentUser.className||"VIII A")+" • "+(S.currentUser.role==="wali"?"Wali kelas":(S.currentUser.subject||"Matematika")))+'" required><textarea id="rt" rows="3" placeholder="Ringkasan pembelajaran, kehadiran, dan catatan kelas" required></textarea><button class="bp">Kirim laporan</button></form></div><div class="card"><h3 style="margin-bottom:10px">Riwayat laporan</h3>'+S.reports.filter(x=>x.teacher===S.currentUser.name).map(x=>'<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>'+esc(x.cs)+'</b><span class="bd s-Hadir">'+esc(x.status)+'</span></div><p style="margin-top:6px">'+esc(x.content)+'</p>'+(x.fb?'<p class="mu">Arahan: '+esc(x.fb)+'</p>':'')+'</div>').join("")+'</div>';return}
+  if(tab==="lapor"){m.innerHTML='<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Kirim laporan ke kepala sekolah</h3><p class="mu" style="margin-bottom:10px">Laporan langsung diterima kepala sekolah. Tidak perlu menunggu persetujuan.</p><form onsubmit="sendRep(event)" style="display:flex;flex-direction:column;gap:10px"><input id="rc" value="'+esc((S.currentUser.className||"VIII A")+" • "+(S.currentUser.role==="wali"?"Wali kelas":(S.currentUser.subject||"Matematika")))+'" required><textarea id="rt" rows="3" placeholder="Ringkasan pembelajaran, kehadiran, dan catatan kelas" required></textarea><button class="bp">Kirim laporan</button></form></div><div class="card"><h3 style="margin-bottom:10px">Riwayat laporan</h3>'+S.reports.filter(x=>x.teacher===S.currentUser.name).map(x=>'<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>'+esc(x.cs)+'</b><span class="bd s-Hadir">'+esc(x.status)+'</span></div><p style="margin-top:6px">'+esc(x.content)+'</p>'+(x.fb?'<p class="mu">Arahan: '+esc(x.fb)+'</p>':'')+repBtns(x)+'</div>').join("")+'</div>';return}
   m.innerHTML=hero("Dashboard guru • Kelas "+esc(S.currentUser.className||"VIII A"),"Koreksi status siswa. Orang tua otomatis menerima pembaruan lewat WhatsApp.",'<div class="quote"><span>“'+QG[S.mi%QG.length]+'”</span><button class="bs sm" onclick="S.mi++;save();main()">Motivasi baru</button></div>')+overview()+table(true);return}
  if(r==="petugas"){
   m.innerHTML=hero("Petugas pemindai QR","Setiap pemindaian langsung mengirim kabar kehadiran ke WhatsApp orang tua.")+'<div class="g2"><div class="card"><div class="card" style="padding:12px;margin-bottom:12px"><div class="row"><button class="'+(camFace==="environment"?"bp":"bs")+' sm" onclick="camStart(\'environment\')">Kamera belakang</button><button class="'+(camFace==="user"?"bp":"bs")+' sm" onclick="camStart(\'user\')">Kamera depan</button><button class="bs sm" onclick="camStop()">Matikan</button></div><div style="position:relative;margin-top:10px;border-radius:14px;overflow:hidden;background:#000;min-height:170px"><video id="camV" playsinline muted style="width:100%;display:block"></video><canvas id="camC" style="display:none"></canvas><div id="camMsg" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:10px">Pilih kamera belakang atau depan untuk mulai memindai</div></div></div><div class="scan"><b>SIMULASI PEMINDAIAN</b><p style="font-size:12px;opacity:.85;margin-top:4px">Arahkan kartu QR siswa, atau pilih simulasi cepat</p><div class="row" style="justify-content:center;margin-top:12px">'+a.slice(0,3).map(s=>'<button class="bs sm" onclick="scan(\''+s.nis+'\',$(\'sty\').value)">Pindai '+esc(s.name.split(" ")[0])+'</button>').join("")+'</div></div><h3 style="margin-bottom:10px">Ketik nomor induk siswa (NIS)</h3><form onsubmit="scanF(event)" style="display:flex;flex-direction:column;gap:10px"><select id="sty" onchange="window._sty=this.value"><option '+(window._sty==="Kedatangan"?"selected":"")+'>Kedatangan</option><option '+(window._sty==="Kepulangan"?"selected":"")+'>Kepulangan</option></select><select onchange="S.set.tplScan=this.value;save()"><option value="auto">Pesan siap pakai: otomatis</option>'+TPL.map(t=>'<option value="'+t.id+'" '+(S.set.tplScan===t.id?"selected":"")+'>'+esc(t.name)+'</option>').join("")+'</select><input placeholder="Catatan tambahan (opsional)" value="'+esc(window._sx||"")+'" oninput="window._sx=this.value"><input id="sn" placeholder="Ketik NIS, mis. 2026001" inputmode="numeric" required><label class="row" style="flex-wrap:nowrap"><input type="checkbox" style="width:auto" '+(S.set.autoWA?"checked":"")+' onchange="S.set.autoWA=this.checked;save()"> Langsung buka WhatsApp setelah scan</label><label class="row" style="flex-wrap:nowrap"><input type="checkbox" style="width:auto" '+(S.set.batch?"checked":"")+' onchange="S.set.batch=this.checked;save();main()"> Tahan pesan dulu, kirim setelah semua siswa di-scan</label>'+(gwOK()?'<label class="row" style="flex-wrap:nowrap"><input type="checkbox" style="width:auto" '+(S.set.autoGW!==false?"checked":"")+' onchange="S.set.autoGW=this.checked;save();main()"> Kirim otomatis lewat gateway setiap kali scan</label>':'')+'<button class="bp">Catat & kirim WA</button></form><h3 style="margin:16px 0 4px">Pemindaian terakhir</h3>'+(S.scans.length?'<div class="tw"><table><tbody>'+S.scans.slice(0,5).map(x=>'<tr><td>'+x.time+'</td><td>'+esc(x.name)+'</td><td>'+x.type+'</td></tr>').join("")+'</tbody></table></div>':'<p class="mu">Belum ada pemindaian hari ini.</p>')+'</div><div class="card">'+queuePanel()+'<h3 style="margin:14px 0 10px">Log WhatsApp</h3>'+waBox(S.wa,true)+'</div></div>';setTimeout(camAttach,0);return}
  if(r==="siswa"){m.innerHTML=siswaView();return}
  if(false){const me=a.find(s=>s.nis===S.currentUser.nis)||a[0];
   m.innerHTML=hero("Halo, "+esc(S.currentUser.name),esc(sp.schoolName)+" • Kelas "+me.cls+" • NIS "+me.nis)+'<div class="g2"><div class="card"><h3>Status hari ini</h3><div style="margin:10px 0">'+badge(me.status)+'</div><p class="mu">Tercatat pukul '+me.time+'. Catatan: '+esc(me.note)+'</p></div><div class="idcard"><div class="hd"><div class="logo" style="width:36px;height:36px;background:rgba(255,255,255,.2)">'+(sp.logo?'<img src="'+sp.logo+'" alt="">':'QR')+'</div><div><b>'+esc(sp.schoolName)+'</b><div style="font-size:11px;opacity:.85">Kartu pelajar digital</div></div></div><div class="bdy"><div class="qr" data-qr="'+me.nis+'"></div><div style="margin-top:8px"><b>'+esc(me.name)+'</b></div><div class="mu">NIS '+me.nis+' • Kelas '+me.cls+'</div></div></div></div>';mkQR();return}
- const ch=a.find(s=>s.nis===S.currentUser.nis)||a.find(s=>s.name===S.currentUser.childName)||a[0],lg=S.wa.filter(w=>w.name===ch.name);
+ const ch=a.find(s=>s.nis===S.currentUser.nis);if(!ch){m.innerHTML='<div class="card"><p class="mu">Akun ini belum terhubung ke data siswa. Hubungi administrator.</p></div>';return}const lg=S.wa.filter(w=>w.name===ch.name&&normWA(w.phone)===normWA(ch.wa));
  m.innerHTML=hero("Kabar kehadiran lewat WhatsApp","Tanpa unduh aplikasi. Kabar tentang "+esc(ch.name)+" dikirim otomatis ke WhatsApp "+esc(ch.wa)+".",'<div class="quote"><span>“'+QO[S.mi%QO.length]+'”</span><button class="bs sm" onclick="S.mi++;save();main()">Pesan baru</button></div>')+'<div class="g2"><div class="card"><h3>Ringkasan ananda</h3><div style="margin:10px 0">'+badge(ch.status)+'</div><p><b>Perkembangan:</b> '+esc(ch.narr)+'</p><p class="mu" style="margin-top:6px">Catatan guru: '+esc(ch.note)+'. Laporan untuk orang tua ditulis naratif, tanpa nilai angka.</p><button class="bp" style="margin-top:12px" onclick="sendWA(\''+ch.nis+'\')">Simulasikan pesan masuk</button></div><div class="card"><h3 style="margin-bottom:10px">Pesan di WhatsApp</h3>'+waBox(lg,false)+'</div></div>'}
 function waBox(l,ph){return '<div class="wa">'+(l.length?l.slice(0,5).map(w=>'<div class="wb"><small>'+(ph?"Ke "+esc(w.phone)+" ("+esc(w.name)+") • ":"")+w.time+'</small>'+esc(w.msg)+(ph?'<div style="margin-top:8px"><button class="bp sm" onclick="resendWA('+S.wa.indexOf(w)+')">Kirim lewat WhatsApp</button></div>':'')+'</div>').join(""):'<div class="wb">Belum ada pesan. Pesan muncul setelah siswa dipindai.</div>')+'</div>'}
 function mkQR(){document.querySelectorAll("[data-qr]").forEach(e=>{e.innerHTML="";try{new QRCode(e,{text:"SMPN10MT|"+e.dataset.qr,width:120,height:120})}catch(x){e.textContent="QR: "+e.dataset.qr}})}
 function waMsg(s,ev,note,tid){if(ev==="Kedatangan"||ev==="Kepulangan"||tid)return tplFill(s,tid||(ev==="Kepulangan"?"pulang":"datang"),note);return"["+S.sp.schoolName+"]\nYth. Orang Tua/Wali dari "+s.name+" (Kelas "+s.cls+"),\n\nAnanda tercatat "+(s.status||"belum tercatat").toUpperCase()+" ("+ev+") pukul "+now()+" WIT.\nPerkembangan belajar: "+s.narr+" ("+(note||s.note)+").\n\n“"+QO[S.mi%QO.length]+"”"}
 function pushWA(s,ev,note){S.wa.unshift({sent:false,time:now(),name:s.name,phone:s.wa,msg:waMsg(s,ev,note,(ev==="Kedatangan"||ev==="Kepulangan")&&S.set.tplScan&&S.set.tplScan!=="auto"?S.set.tplScan:undefined)})}
 function sendWA(n){const s=S.students.find(x=>x.nis===n);pushWA(s,"Pembaruan harian");save();main();toast("Pesan WhatsApp dikirim ke "+s.wa+".")}
-function applyScan(n,t,tm,q){const s=S.students.find(x=>x.nis===n);if(!s)return;if(t==="Kedatangan"){s.status=(tm||now())>"07:30"?"Terlambat":"Hadir";s.time=tm||now()}pushWA(s,t,window._sx||undefined)}
+function applyScan(n,t,tm,q){const s=S.students.find(x=>x.nis===n);if(!s)return;if(t==="Kedatangan"){s.status=(tm||now())>(/^\d\d:\d\d$/.test(S.set.cutoff||"")?S.set.cutoff:"07:30")?"Terlambat":"Hadir";s.time=tm||now()}pushWA(s,t,window._sx||undefined)}
 function scanF(e){e.preventDefault();scan($("sn").value.trim(),$("sty").value)}
 function scan(n,t,cam){const s=S.students.find(x=>x.nis===n&&!x.deleted);if(!s){toast("NIS "+n+" tidak ditemukan. Periksa nomor atau pakai kartu QR.");return}
- const tm=now();if(S.scans.find(h=>h.nis===n&&h.type===t&&h.time===tm)||S.queue.find(h=>h.nis===n&&h.type===t&&h.time===tm)){toast("Pemindaian ganda dalam satu menit diabaikan.");return}
+ if(t==="Kedatangan"&&(s.status==="Hadir"||s.status==="Terlambat")){toast(s.name+" sudah tercatat datang ("+s.time+").");return}const tm=now();if(S.scans.find(h=>h.nis===n&&h.type===t&&h.time===tm)||S.queue.find(h=>h.nis===n&&h.type===t&&h.time===tm)){toast("Pemindaian ganda dalam satu menit diabaikan.");return}
  const en={nis:n,name:s.name,type:t,time:tm,synced:S.set.conn==="online"};
  if(S.set.conn==="offline"||S.set.conn==="sync"){S.queue.push(en);toast("Mode offline: pemindaian disimpan di perangkat.")}
  else{S.scans.unshift(en);applyScan(n,t,tm);toast(t+" "+s.name+" tercatat. Pesan WA siap dikirim ke wali.");if(autoGWon())sendOneGW(S.wa[0]);else if(S.set.autoWA&&!S.set.batch&&!cam)openWA(S.wa[0])}
@@ -465,7 +471,7 @@ function restore(n){if(S.currentUser.role!=="admin")return;const s=S.students.fi
 function addStu(e){e.preventDefault();const n=$("nS").value.trim(),w=normWA($("nW").value);if(!/^\d{4,20}$/.test(n)){toast("NIS harus berupa angka (minimal 4 digit).");return}if(S.students.some(s=>s.nis===n)){toast("NIS "+n+" sudah terdaftar.");return}if(w.length<10||w.length>15){toast("Nomor WA tidak valid. Contoh: 6281234567890.");return}const q=$("nQ").value.trim();if(/[|\s]/.test(q)){toast("Kode QR tidak boleh memakai spasi atau tanda |.");return}if(S.students.some(x=>(x.qrCode||x.nis)===(q||n))){toast("Kode QR itu sudah dipakai siswa lain.");return}S.students.push({qrCode:q,nis:n,name:$("nN").value.trim(),cls:$("nC").value.trim(),wa:w,status:"",time:"-",note:"Belum hadir",narr:"Baik",deleted:false});save();main();toast("Siswa ditambahkan.")}
 function saveSP(e){e.preventDefault();Object.assign(S.sp,{appName:$("spA").value.trim(),schoolName:$("spS").value.trim(),npsn:$("spN").value.trim(),year:$("spY").value.trim(),address:$("spAd").value.trim(),phone:$("spP").value.trim(),principal:$("spK").value.trim()});save();main();toast("Identitas sekolah diperbarui.")}
 function logoUp(e){const f=e.target.files[0];if(!f)return;if(f.size>500000){toast("Logo terlalu besar. Pakai gambar di bawah 500 KB.");return}const r=new FileReader();r.onload=()=>{S.sp.logo=r.result;save();main();toast("Logo terpasang.")};r.readAsDataURL(f)}
-function resetPw(c){const u=S.users.find(x=>x.code===c),p=prompt("Kata sandi baru untuk "+u.name+":");if(!p||!p.trim())return;if(p.trim().length<4){toast("Sandi minimal 4 karakter.");return}u.pass=p.trim();save();toast("Sandi "+c+" diperbarui.")}
+function resetPw(c){const u=S.users.find(x=>x.code===c),p=prompt("Kata sandi baru untuk "+u.name+":");if(!p||!p.trim())return;if(p.trim().length<8){toast("Sandi minimal 8 karakter.");return}u.pass=p.trim();save();toast("Sandi "+c+" diperbarui.")}
 function delU(c){if(S.currentUser.role!=="admin")return;const u=S.users.find(x=>x.code===c);if(!u)return;if(u.code===S.currentUser.code){toast("Anda tidak bisa menghapus akun yang sedang dipakai.");return}if(u.role==="admin"&&S.users.filter(x=>x.role==="admin").length<2){toast("Harus tersisa minimal satu akun administrator.");return}if(!confirm("Hapus akun "+u.name+" ("+u.code+") secara permanen? Orang ini tidak bisa masuk lagi. Jika hanya ingin menghentikan sementara, pilih Nonaktifkan."))return;S.users=S.users.filter(x=>x.code!==c);S.audit.unshift({time:stamp(),actor:S.currentUser.name,target:u.name+" ("+u.code+")",o:"Akun aktif",n:"Akun dihapus",reason:"Dihapus oleh administrator"});save();main();toast("Akun "+c+" dihapus.")}
 function addGuru(e){e.preventDefault();if(S.currentUser.role!=="admin")return;const id=idRead("gId");if(!id)return;if($("gP").value.trim().length<4){toast("Sandi awal minimal 4 karakter.");return}const n=S.users.filter(u=>u.role==="guru").map(u=>parseInt(u.code.split("-")[1])||0),c=$("gK").value.trim()||"GRU-"+String(Math.max(0,...n)+1).padStart(2,"0");if(!okCode(c)){toast(CODEMSG);return}if(S.users.some(u=>u.code.toLowerCase()===c.toLowerCase())){toast("Kode masuk "+c+" sudah dipakai.");return}S.users.push({code:c,pass:$("gP").value.trim(),name:$("gN").value.trim(),role:"guru",className:$("gC").value.trim(),levels:lvGet("gL"),subject:$("gM").value.trim(),active:true,...id});save();main();toast("Guru ditambahkan. Kode akses: "+c)}
 function editGuru(c){if(S.currentUser.role!=="admin")return;const u=S.users.find(x=>x.code===c);if(!u)return;const nm=prompt("Nama guru:",u.name);if(!nm)return;const mp=prompt("Mata pelajaran:",u.subject||"");if(mp===null)return;const kl=prompt("Kelas yang diampu:",u.className||"");if(kl===null)return;u.name=nm.trim();u.subject=mp.trim();u.className=kl.trim();save();main();toast("Data guru diperbarui.")}
@@ -486,7 +492,7 @@ let camS=null,camFace="environment",camT=0,camLast="",camLastT=0;
 async function camStart(f){camStop(true);camFace=f;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Browser tidak mendukung kamera. Pakai input manual NIS.");main();return}try{camS=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:f}},audio:false});main();camLoop()}catch(e){camS=null;main();toast("Kamera tidak bisa dibuka. Izinkan akses kamera di browser, atau pakai input manual.")}}
 function camStop(q){if(camS){camS.getTracks().forEach(t=>t.stop());camS=null}cancelAnimationFrame(camT);if(!q)main()}
 function camAttach(){const v=$("camV");if(!v||!camS)return;v.srcObject=camS;v.style.transform=camFace==="user"?"scaleX(-1)":"";v.play().catch(()=>{});const m=$("camMsg");if(m)m.style.display="none"}
-function camLoop(){cancelAnimationFrame(camT);let last=0;const tick=ts=>{if(!camS)return;if(ts-last<120){camT=requestAnimationFrame(tick);return}last=ts;const v=$("camV"),c=$("camC");if(v&&c&&v.readyState>=2&&v.videoWidth>0&&window.jsQR){const sc=Math.min(1,640/v.videoWidth),w=Math.round(v.videoWidth*sc),h=Math.round(v.videoHeight*sc);c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,0,0,w,h);const r=jsQR(x.getImageData(0,0,w,h).data,w,h);if(r&&r.data&&r.data.indexOf("SMPN10MT|")===0){const n0=r.data.split("|")[1],st0=S.students.find(x=>!x.deleted&&(x.qrCode||x.nis)===n0),n=st0?st0.nis:n0,t=Date.now();if(n!==camLast||t-camLastT>6000){camLast=n;camLastT=t;scan(n,window._sty||"Kedatangan",true)}}}camT=requestAnimationFrame(tick)};camT=requestAnimationFrame(tick)}
+function camLoop(){cancelAnimationFrame(camT);let last=0;const tick=ts=>{if(!camS)return;if(ts-last<120){camT=requestAnimationFrame(tick);return}last=ts;const v=$("camV"),c=$("camC");if(v&&c&&v.readyState>=2&&v.videoWidth>0&&window.jsQR){const sc=Math.min(1,640/v.videoWidth),w=Math.round(v.videoWidth*sc),h=Math.round(v.videoHeight*sc);c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,0,0,w,h);const r=jsQR(x.getImageData(0,0,w,h).data,w,h);if(r&&r.data&&r.data.indexOf("SMPN10MT|")===0){const n0=r.data.split("|")[1],st0=S.students.find(x=>!x.deleted&&(x.qrCode||x.nis)===n0),n=st0?st0.nis:"",t=Date.now();if(!n){if(t-camLastT>3000){camLastT=t;toast("Kartu QR tidak dikenal. Hubungi admin.")}}else if(n!==camLast||t-camLastT>6000){camLast=n;camLastT=t;scan(n,window._sty||"Kedatangan",true)}}}camT=requestAnimationFrame(tick)};camT=requestAnimationFrame(tick)}
 let runQ=false;
 function pend(){return S.wa.filter(w=>w.sent===false)}
 function queuePanel(){const p=pend();if(!p.length)return '<div class="mu" style="margin-bottom:10px">Tidak ada pesan yang menunggu dikirim.</div>';
@@ -545,7 +551,7 @@ function stuSave(e){e.preventDefault();if(S.currentUser.role!=="admin")return;co
 const RL={admin:"Administrator",kepsek:"Kepala Sekolah",guru:"Guru",wali:"Wali Kelas",petugas:"Petugas QR",siswa:"Siswa",ortu:"Orang tua"},PF={admin:"ADM",kepsek:"KEP",guru:"GRU",wali:"WLI",petugas:"PTG",siswa:"SIS",ortu:"ORT"};
 IC.akun=ic("sliders","#0d9488");
 function akunView(){return hero("Akun & kode masuk","Isi nama, kode masuk, dan sandi untuk kepala sekolah, guru, petugas QR, siswa, dan orang tua. Bagikan kode dan sandi itu kepada yang bersangkutan.")+
- '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Tambah akun</h3><form class="row" onsubmit="addAkun(event)"><select id="aR">'+Object.keys(RL).map(k=>'<option value="'+k+'">'+RL[k]+'</option>').join("")+'</select><input id="aN" placeholder="Nama lengkap + gelar" required><input id="aC" placeholder="Kode masuk (kosong = otomatis)"><input id="aP" placeholder="Sandi awal" required>'+clsSel("aK",false,"Kelas absensi (guru) / kelas yang diwalikan (wajib untuk wali kelas)")+'<input id="aM" placeholder="Mata pelajaran (khusus guru)">'+idFields("aId")+lvBox("aL",[],"Guru mengajar di kelas:")+'<select id="aS"><option value="">Siswa terkait (khusus akun siswa / orang tua)</option>'+act().map(s=>'<option value="'+esc(s.nis)+'">'+esc(s.name)+' • '+esc(s.cls)+'</option>').join("")+'</select><button class="bp">Tambah akun</button></form></div>'+
+ '<div class="card" style="margin-bottom:16px"><h3 style="margin-bottom:10px">Tambah akun</h3><form class="row" onsubmit="addAkun(event)"><select id="aR">'+Object.keys(RL).map(k=>'<option value="'+k+'">'+RL[k]+'</option>').join("")+'</select><input id="aN" placeholder="Nama lengkap + gelar" required><input id="aC" placeholder="Kode masuk (kosong = otomatis)"><input id="aP" placeholder="Sandi awal" required>'+clsSel("aK",false,"Kelas absensi (guru) / kelas yang diwalikan (wajib untuk wali kelas)")+'<input id="aM" placeholder="Mata pelajaran (khusus guru)">'+idFields("aId")+lvBox("aL",[],"Guru mengajar di kelas:")+'<input id="aSq" placeholder="Cari siswa: nama, NIS, atau kelas" oninput="X8.cariS(this.value)"><select id="aS"><option value="">Siswa terkait (khusus akun siswa / orang tua)</option>'+act().map(s=>'<option value="'+esc(s.nis)+'">'+esc(s.name)+' • '+esc(s.cls)+' • NIS '+esc(s.nis)+'</option>').join("")+'</select><button class="bp">Tambah akun</button></form></div>'+
  '<div class="card"><h3>Semua akun</h3><div class="tw"><table><thead><tr><th>Kode masuk</th><th>Nama</th><th>Peran</th><th>Siswa terkait</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+S.users.map(u=>{const st=u.nis&&S.students.find(x=>x.nis===u.nis);return '<tr><td><b>'+esc(u.code)+'</b></td><td>'+esc(u.name)+(idTxt(u)?'<div class="mu">'+esc(idTxt(u))+'</div>':'')+'</td><td>'+RL[u.role]+((u.role==="guru"||u.role==="wali")&&u.className?' • '+esc(u.className):'')+'</td><td>'+(st?esc(st.name):'-')+'</td><td>'+(u.active?"Aktif":"Nonaktif")+'</td><td><div class="row"><button class="bs sm" onclick="editU(\''+esc(u.code)+'\')">Ubah</button>'+(["guru","wali","kepsek"].includes(u.role)?'<button class="bs sm" onclick="editNip(\''+esc(u.code)+'\')">NIP/NUPTK</button>':'')+'<button class="bs sm" onclick="resetPw(\''+esc(u.code)+'\')">Reset sandi</button><button class="bs sm" onclick="toggleU(\''+esc(u.code)+'\')">'+(u.active?"Nonaktifkan":"Aktifkan")+'</button><button class="bs sm" style="color:var(--er)" onclick="delU(\''+esc(u.code)+'\')">Hapus</button></div></td></tr>'}).join("")+'</tbody></table></div></div>'}
 function addAkun(e){e.preventDefault();if(S.currentUser.role!=="admin")return;const r=$("aR").value,p=$("aP").value.trim(),nis=$("aS").value;let c=$("aC").value.trim();let idv=null;if(["guru","wali","kepsek"].includes(r)){idv=idRead("aId");if(!idv)return}
  if(p.length<4){toast("Sandi minimal 4 karakter.");return}
@@ -718,7 +724,7 @@ function wlRingkas(){const h=wlHitung(),nm=k=>wlSorted().filter(s=>(s.status||""
  return "Laporan wali kelas "+S.currentUser.className+", "+wlHari()+".\nJumlah siswa: "+h.n+". Hadir "+h.Hadir+", terlambat "+h.Terlambat+", izin "+h.Izin+", sakit "+h.Sakit+", dinas "+h.Dinas+", alpa "+h.Alpa+", belum tercatat "+h.Belum+"."+[["Alpa","Alpa"],["Sakit","Sakit"],["Izin","Izin"],["Terlambat","Terlambat"],["","Belum tercatat"]].map(x=>nm(x[0])?"\n"+x[1]+": "+nm(x[0])+".":"").join("")+"\nTindak lanjut: "}
 function waliLaporView(){const u=S.currentUser,R=S.reports.filter(x=>x.teacher===u.name);
  return hero("Laporan kelas","Sampaikan keadaan kelas "+esc(u.className)+" kepada kepala sekolah.")+
- '<div class="card wl-gap"><form onsubmit="sendRep(event)" style="display:flex;flex-direction:column;gap:10px"><label>Judul<input id="rc" value="'+esc(u.className+" • Wali kelas")+'" required></label><label>Isi laporan<textarea id="rt" rows="9" required placeholder="Keadaan kelas, siswa yang perlu perhatian, tindak lanjut"></textarea></label><button type="button" class="bs" onclick="$(\'rt\').value=wlRingkas()">Isi otomatis dari kehadiran hari ini</button><button class="bp">Kirim ke kepala sekolah</button></form></div><div class="card"><h3 style="margin-bottom:10px">Riwayat laporan</h3>'+(R.length?R.map(x=>'<div class="wl-item"><div class="row" style="justify-content:space-between"><b>'+esc(x.cs)+'</b><span class="bd s-Hadir">'+esc(x.status)+'</span></div><p style="white-space:pre-line">'+esc(x.content)+'</p>'+(x.fb?'<p class="mu">Arahan: '+esc(x.fb)+'</p>':'')+'</div>').join(""):'<p class="mu">Belum ada laporan.</p>')+'</div>'}
+ '<div class="card wl-gap"><form onsubmit="sendRep(event)" style="display:flex;flex-direction:column;gap:10px"><label>Judul<input id="rc" value="'+esc(u.className+" • Wali kelas")+'" required></label><label>Isi laporan<textarea id="rt" rows="9" required placeholder="Keadaan kelas, siswa yang perlu perhatian, tindak lanjut"></textarea></label><button type="button" class="bs" onclick="$(\'rt\').value=wlRingkas()">Isi otomatis dari kehadiran hari ini</button><button class="bp">Kirim ke kepala sekolah</button></form></div><div class="card"><h3 style="margin-bottom:10px">Riwayat laporan</h3>'+(R.length?R.map(x=>'<div class="wl-item"><div class="row" style="justify-content:space-between"><b>'+esc(x.cs)+'</b><span class="bd s-Hadir">'+esc(x.status)+'</span></div><p style="white-space:pre-line">'+esc(x.content)+'</p>'+(x.fb?'<p class="mu">Arahan: '+esc(x.fb)+'</p>':'')+repBtns(x)+'</div>').join(""):'<p class="mu">Belum ada laporan.</p>')+'</div>'}
 function waliCatatView(){const u=S.currentUser,a=scoped().slice().sort((x,y)=>x.name.localeCompare(y.name)),ids=new Set(a.map(s=>s.nis)),L=S.catatan.filter(x=>ids.has(x.nis)).sort((x,y)=>y.id.localeCompare(x.id));
  if(!ids.has(wc.nis))wc.nis=a[0]?a[0].nis:"";
  return hero("Buku pembinaan • "+esc(u.className),"Tulis catatan sikap, akademik, atau kedisiplinan siswa. Bisa sekalian dikirim ke WhatsApp orang tua.")+
@@ -814,6 +820,30 @@ function uasAbsView(){const u=S.currentUser,L=uasAbsList(),kl=[...new Set(uasSco
  '<div class="tw"><table><thead><tr><th>Tanggal</th><th>Semester</th><th>Kelas</th><th>Mapel</th><th>Guru</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th></tr></thead><tbody>'+(L.length?L.map(x=>'<tr><td>'+esc(x.tgl)+'</td><td>'+esc(x.sem)+' '+esc(x.ta)+'</td><td>'+esc(x.cls)+'</td><td>'+esc(x.mapel||"-")+'</td><td>'+esc(x.gname)+'</td><td>'+cntH(x,"Hadir")+'</td><td>'+cntH(x,"Sakit")+'</td><td>'+cntH(x,"Izin")+'</td><td>'+cntH(x,"Alpa")+'</td></tr>').join(""):'<tr><td colspan="9" class="mu">Belum ada data absensi ujian. Data muncul setelah guru mengisi UAS.</td></tr>')+'</tbody></table></div></div>'+
  (u.role==="wali"?'<div class="card"><h3>Rekap per siswa</h3><div class="tw"><table><thead><tr><th>Nama</th><th>Hadir</th><th>Sakit</th><th>Izin</th><th>Alpa</th></tr></thead><tbody>'+uasPerSiswa(L).map(({s,c})=>'<tr><td><div class="row" style="flex-wrap:nowrap;gap:8px">'+av(s.name)+'<b>'+esc(s.name)+'</b></div></td><td>'+c.Hadir+'</td><td>'+c.Sakit+'</td><td>'+c.Izin+'</td><td>'+c.Alpa+'</td></tr>').join("")+'</tbody></table></div></div>':'')}
 brand();theme();if(S.currentUser)render();
+
+/* === Edit & hapus laporan oleh guru pengirim === */
+function repMine(x){return S.currentUser&&x.teacher===S.currentUser.name}
+function repBtns(x){if(!repMine(x))return "";
+ const lock=x.status==="Sudah dibaca"||!!x.fb;
+ return (x.edited?'<p class="mu" style="font-size:12px;margin-top:6px">Diedit '+esc(x.edited)+'</p>':'')+
+ '<div class="row" style="margin-top:10px"><button type="button" class="bs sm" onclick="repEdit(\''+x.id+'\')">Edit</button>'+
+ '<button type="button" class="bs sm" style="color:var(--er)" onclick="repDel(\''+x.id+'\')">Hapus</button>'+
+ (lock?'<span class="mu" style="font-size:12px;align-self:center">Sudah ditanggapi kepsek: hanya bisa diedit, tidak bisa dihapus.</span>':'')+'</div>'}
+function repEdit(id){const x=S.reports.find(r=>r.id===id);if(!x||!repMine(x))return;
+ $("reId").value=id;$("reC").value=x.cs;$("reT").value=x.content;
+ $("reNote").textContent=(x.status==="Sudah dibaca"||x.fb)?"Laporan ini sudah ditanggapi kepala sekolah. Setelah disimpan, laporan ditandai Diedit dan muncul lagi sebagai belum dibaca.":"Kepala sekolah akan melihat tanda Diedit pada laporan ini.";
+ openM("repM")}
+function repSave(e){e.preventDefault();const x=S.reports.find(r=>r.id===$("reId").value);if(!x||!repMine(x))return;
+ const c=$("reC").value.trim(),t=$("reT").value.trim();if(!c||!t)return;
+ if(c===x.cs&&t===x.content){closeM("repM");toast("Tidak ada perubahan.");return}
+ S.audit.unshift({time:stamp(),actor:S.currentUser.name,target:"Laporan "+x.id,o:x.content.slice(0,80),n:t.slice(0,80),reason:"Laporan diedit guru"});
+ x.cs=c;x.content=t;x.edited=stamp();if(x.status==="Sudah dibaca")x.status="Terkirim";
+ save();closeM("repM");main();toast("Laporan diperbarui. Kepala sekolah melihat versi terbaru.")}
+function repDel(id){const x=S.reports.find(r=>r.id===id);if(!x||!repMine(x))return;
+ if(x.status==="Sudah dibaca"||x.fb){toast("Laporan yang sudah ditanggapi kepala sekolah tidak bisa dihapus. Gunakan Edit untuk memperbaikinya.");return}
+ if(!confirm("Hapus laporan \""+x.cs+"\"? Laporan juga hilang dari kepala sekolah."))return;
+ S.audit.unshift({time:stamp(),actor:S.currentUser.name,target:"Laporan "+x.id,o:x.content.slice(0,80),n:"(dihapus)",reason:"Laporan dihapus guru sebelum dibaca"});
+ S.reports=S.reports.filter(r=>r.id!==id);save();main();toast("Laporan dihapus.")}
 </script>
 <noscript><p style="padding:20px">Aplikasi ini membutuhkan JavaScript.</p></noscript>
 <script>
@@ -966,8 +996,8 @@ function calc(only){
 const pcol=p=>p>=90?"#16a34a":p>=75?"#f59e0b":"#dc2626";
 
 function viewBulanan(){
- const r=S.currentUser.role,ch=r==="ortu"?(act().find(s=>s.nis===S.currentUser.nis)||act().find(s=>s.name===S.currentUser.childName)||act()[0]):null;
- const {ym,days,rows}=calc(ch&&ch.nis);
+ const r=S.currentUser.role,ch=r==="ortu"?(act().find(s=>s.nis===S.currentUser.nis)||null):null;
+ const {ym,days,rows}=calc(r==="ortu"?(ch?ch.nis:"-"):(ch&&ch.nis));
  const avg=rows.length?Math.round(rows.reduce((a,x)=>a+x.p,0)/rows.length):0;
  const low=rows.filter(x=>x.tot>0&&x.p<75);
  let h=hero("Rekap bulanan",r==="ortu"?"Riwayat kehadiran ananda sepanjang bulan.":"Persentase kehadiran tiap siswa. Siswa di bawah 75% ditandai agar cepat ditindaklanjuti.");
@@ -1311,7 +1341,7 @@ main=function(){
  _main();
  if(tab!=="pengaturan")return;
  const g=document.getElementById("main").firstElementChild;if(!g)return;
- g.insertAdjacentHTML("afterbegin",'<div class="card"><h3 style="margin-bottom:10px">Server sekolah</h3><p class="mu" style="margin-bottom:10px">Menyamakan akun, kode, dan data siswa antar HP. Absensi, nilai, dan catatan belum ikut tersinkron.</p><div class="row">'+(S.currentUser.role==="admin"?'<button class="bp sm" onclick="Server.kirim()">Kirim ke server</button>':'')+'<button class="bs sm" onclick="Server.ambil()">Ambil dari server</button><button class="bs sm" onclick="Server.lupa()">Hapus kunci di HP ini</button></div></div>');
+ g.insertAdjacentHTML("afterbegin",'<div class="card"><h3 style="margin-bottom:10px">Server sekolah</h3><p class="mu" style="margin-bottom:10px">Menyamakan akun, kode, dan data siswa antar HP. Absensi harian, nilai, dan catatan disamakan lewat kartu Sinkron data antar HP.</p><div class="row">'+(S.currentUser.role==="admin"?'<button class="bp sm" onclick="Server.kirim()">Kirim ke server</button>':'')+'<button class="bs sm" onclick="Server.ambil()">Ambil dari server</button><button class="bs sm" onclick="Server.lupa()">Hapus kunci di HP ini</button></div></div>');
 };
 if(S.currentUser)render();
 })();
@@ -1551,10 +1581,11 @@ function cetak(){
  c.querySelectorAll("input,select,textarea").forEach((e,i)=>{const o=asli[i];if(e.closest("table")){const v=o.type==="checkbox"?(o.checked?"✓":""):o.tagName==="SELECT"?(o.selectedOptions[0]||{}).textContent:o.value;e.replaceWith(document.createTextNode(v||""))}});
  c.querySelectorAll("form,button,input,select,textarea,label,svg,img,.hero,.pdf-btn,.av").forEach(e=>e.remove());
  c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+ c.querySelectorAll("details").forEach(e=>{e.open=true;const s=e.querySelector("summary");if(s)s.remove()});
  c.querySelectorAll("table").forEach(t=>{const h=[...t.querySelectorAll("thead th")],i=h.findIndex(x=>x.textContent.trim()==="Aksi");if(i>=0)t.querySelectorAll("tr").forEach(r=>{if(r.children.length===h.length)r.children[i].remove()})});
  const u=S.currentUser,judul=(tabs(u.role).find(t=>t.id===tab)||{}).label||"Rekap";
  let a=document.getElementById("pdfArea");if(!a){a=document.createElement("div");a.id="pdfArea";document.body.appendChild(a)}
- a.innerHTML='<h1>'+esc(S.sp.schoolName)+'</h1><h2>'+esc(judul)+(u.role==="wali"?" • Kelas "+esc(u.className):"")+'</h2><p>Dicetak '+esc(new Date().toLocaleString("id-ID",{dateStyle:"long",timeStyle:"short",timeZone:TZ}))+' oleh '+esc(u.name)+'</p>'+c.innerHTML+'<div style="margin-top:28px;width:45%;margin-left:auto">Mengetahui,<br>Kepala Sekolah<br><br><br><br><b>'+esc(principalName()||"........................")+'</b></div>';
+ a.innerHTML='<h1>'+esc(S.sp.schoolName)+'</h1><h2>'+esc(judul)+(u.role==="wali"?" • Kelas "+esc(u.className):"")+'</h2><p>Dicetak '+esc(new Date().toLocaleString("id-ID",{dateStyle:"long",timeStyle:"short",timeZone:TZ}))+' oleh '+esc(u.name)+'</p>'+c.innerHTML+'<div style="margin-top:28px;width:45%;margin-left:auto">Mengetahui,<br>Kepala Sekolah<br><br><br><br><b>'+esc(principalName()||"........................")+'</b><br>'+esc(idTxt(kepsekUser())||"NIP. ........................")+'</div>';
  document.body.classList.remove("pc","pm");document.body.classList.add("pp");
  setTimeout(()=>window.print(),100);
 }
@@ -1631,6 +1662,608 @@ tampil(null);
 })();
 
 </script>
-<!-- versi 7.4 satu berkas -->
+<script>
+/* Templat Word & CSV untuk data guru, wali kelas, dan nilai siswa (selain data siswa). */
+(function(){
+const isA=()=>S.currentUser&&S.currentUser.role==="admin";
+const isG=()=>S.currentUser&&S.currentUser.role==="guru";
+const MIME="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+/* ---------- penulis .docx (zip tanpa kompresi) ---------- */
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){
+ const te=new TextEncoder(),parts=[],cen=[];let off=0;
+ files.forEach(f=>{const nm=te.encode(f.n),d=te.encode(f.t),c=crc(d);
+  const lh=new Uint8Array(30+nm.length),v=new DataView(lh.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0x0800,true);v.setUint16(12,0x21,true);
+  v.setUint32(14,c,true);v.setUint32(18,d.length,true);v.setUint32(22,d.length,true);v.setUint16(26,nm.length,true);lh.set(nm,30);
+  parts.push(lh,d);
+  const ch=new Uint8Array(46+nm.length),w=new DataView(ch.buffer);
+  w.setUint32(0,0x02014b50,true);w.setUint16(4,20,true);w.setUint16(6,20,true);w.setUint16(8,0x0800,true);w.setUint16(14,0x21,true);
+  w.setUint32(16,c,true);w.setUint32(20,d.length,true);w.setUint32(24,d.length,true);w.setUint16(28,nm.length,true);w.setUint32(42,off,true);ch.set(nm,46);cen.push(ch);
+  off+=lh.length+d.length});
+ const cl=cen.reduce((a,b)=>a+b.length,0),end=new Uint8Array(22),e=new DataView(end.buffer);
+ e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,end],{type:MIME})}
+const X=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const para=(t,o)=>{o=o||{};return'<w:p><w:r>'+(o.b||o.sz?'<w:rPr>'+(o.b?'<w:b/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/>':'')+'</w:rPr>':'')+'<w:t xml:space="preserve">'+X(t)+'</w:t></w:r></w:p>'};
+const tbl=rows=>'<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>'+["top","left","bottom","right","insideH","insideV"].map(s=>'<w:'+s+' w:val="single" w:sz="4" w:space="0" w:color="808080"/>').join("")+'</w:tblBorders></w:tblPr>'+
+ rows.map((r,i)=>'<w:tr>'+r.map(c=>'<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>'+para(c,{b:i===0})+'</w:tc>').join("")+'</w:tr>').join("")+'</w:tbl>';
+function buatDocx(judul,petunjuk,rows){
+ const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+ const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+W+'><w:body>'+para(judul,{b:1,sz:32})+petunjuk.map(t=>para(t)).join("")+tbl(rows)+
+  '<w:p/><w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+ return zip([
+  {n:"[Content_Types].xml",t:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+  {n:"_rels/.rels",t:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+  {n:"word/document.xml",t:doc}])}
+
+/* ---------- pembaca tabel .docx dan CSV ---------- */
+async function bacaTabel(buf){
+ const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();
+ let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+ if(e<0)throw 0;
+ let p=v.getUint32(e+16,true);
+ for(let i=0,n=v.getUint16(e+10,true);i<n;i++){
+  const m=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),skip=v.getUint16(p+30,true)+v.getUint16(p+32,true),off=v.getUint32(p+42,true);
+  if(td.decode(u.subarray(p+46,p+46+nl))==="word/document.xml"){
+   const mulai=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);let isi=u.subarray(mulai,mulai+size);
+   if(m===8)isi=new Uint8Array(await new Response(new Blob([isi]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+   const x=new DOMParser().parseFromString(td.decode(isi),"application/xml"),W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+   const el=(a,t)=>[...a.getElementsByTagNameNS(W,t)],teks=c=>el(c,"p").map(q=>el(q,"t").map(t=>t.textContent).join("")).join(" ").trim();
+   return el(x,"tbl").map(tb=>el(tb,"tr").map(tr=>el(tr,"tc").map(teks)));
+  }
+  p+=46+nl+skip;
+ }
+ throw 0;
+}
+function pecah(t){
+ t=t.replace(/^\uFEFF/,"").replace(/^sep=.\r?\n/i,"");
+ const h=t.split(/\r?\n/)[0],d=[";","\t",","].sort((a,b)=>h.split(b).length-h.split(a).length)[0];
+ const out=[];let r=[],v="",q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+  else if(c==='"'&&v==="")q=true;else if(c===d){r.push(v);v=""}else if(c==="\n"){r.push(v);out.push(r);r=[];v=""}else if(c!=="\r")v+=c}
+ if(v!==""||r.length){r.push(v);out.push(r)}
+ return out;
+}
+function csvUnduh(nama,baris){
+ const q=v=>{v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return/[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ simpan(new Blob(["\uFEFFsep=;\r\n"+baris.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"}),nama)}
+function simpan(blob,nama){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nama;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+
+/* ---------- definisi templat ---------- */
+const HG=["Nama Lengkap","Mata Pelajaran","Kelas Diampu","Jenjang (VII, VIII, IX; pisahkan koma)","Jenis ID (NIP atau NUPTK)","Nomor NIP / NUPTK (boleh kosong)","Kode Masuk (boleh kosong)","Sandi Awal (boleh kosong)"];
+const HW=["Nama Lengkap","Kelas Diwalikan","Jenis ID (NIP atau NUPTK)","Nomor NIP / NUPTK (boleh kosong)","Kode Masuk (boleh kosong)","Sandi Awal (boleh kosong)"];
+const PG=["1. Isi satu guru per baris. Hapus baris CONTOH.","2. Kode masuk dan sandi boleh kosong: aplikasi membuatkannya otomatis.","3. NIP terdiri dari 18 angka, NUPTK 16 angka. Kosongkan jika belum ada.","4. Simpan sebagai .docx, lalu impor di menu Data guru."];
+const PW=["1. Isi satu wali kelas per baris. Hapus baris CONTOH.","2. Nama kelas harus sama dengan yang ada di data siswa. Satu kelas hanya punya satu wali.","3. Kode masuk dan sandi boleh kosong: aplikasi membuatkannya otomatis.","4. Simpan sebagai .docx, lalu impor di menu Data wali kelas."];
+const cocok={guru:t=>/^nama lengkap/i.test(t[0][0]||"")&&/^mata pelajaran/i.test(t[0][1]||""),wali:t=>/^nama lengkap/i.test(t[0][0]||"")&&/^kelas diwalikan/i.test(t[0][1]||""),nilai:t=>/^nis$/i.test((t[0][0]||"").trim())&&/^nilai/i.test(t[0][2]||"")};
+
+function unduh(jenis,fmt){
+ if(jenis==="guru"){if(!isA())return;const ex=["CONTOH (hapus baris ini)","Matematika","VIII A","VII, VIII","NIP","","",""];
+  fmt==="csv"?csvUnduh("templat-data-guru.csv",[HG,ex]):simpan(buatDocx("Templat data guru",PG,[HG,ex]),"templat-data-guru.docx")}
+ else if(jenis==="wali"){if(!isA())return;const ex=["CONTOH (hapus baris ini)","VIII A","NIP","","",""];
+  fmt==="csv"?csvUnduh("templat-data-wali-kelas.csv",[HW,ex]):simpan(buatDocx("Templat data wali kelas",PW,[HW,ex]),"templat-data-wali-kelas.docx")}
+ else if(jenis==="nilai"){if(!isG())return;if(!nv.cls){toast("Pilih kelas dulu, supaya daftar siswanya ikut terisi di templat.");return}
+  const H=["NIS","Nama Lengkap","Nilai (0-100)"],R=[H].concat(nStu(nv.cls).map(s=>[s.nis,s.name,nv.sc[s.nis]==null?"":String(nv.sc[s.nis])])),nm="templat-nilai-"+String(nv.cls).replace(/[^A-Za-z0-9]+/g,"-")+(S.currentUser.subject?"-"+String(S.currentUser.subject).replace(/[^A-Za-z0-9]+/g,"-"):"");
+  fmt==="csv"?csvUnduh(nm+".csv",R):simpan(buatDocx("Templat nilai kelas "+nv.cls+" • "+(S.currentUser.subject||"Mata pelajaran"),["1. Isi kolom Nilai dengan angka 0 sampai 100. Kosongkan jika belum ada nilainya.","2. Jangan ubah NIS dan jangan tambah atau hapus baris siswa.","3. Simpan sebagai .docx, pilih kelas yang sama di aplikasi, lalu impor. Nilai muncul di formulir; periksa lalu tekan Simpan."],R),nm+".docx")}
+}
+
+/* ---------- pengolah impor ---------- */
+const huruf="abcdefghjkmnpqrstuvwxyz23456789",rnd=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>huruf[x%huruf.length]).join("");
+const info={guru:"",wali:""};let akunBaru={guru:[],wali:[]};
+function cekId(tp,no){const t=(tp||"NIP").toUpperCase(),n=String(no||"").replace(/[\s.]/g,"");
+ if(t!=="NIP"&&t!=="NUPTK")return{e:"jenis ID harus NIP atau NUPTK."};
+ if(!n)return{t,n:""};
+ if(/e\+/i.test(n))return{e:"nomor ID rusak jadi angka ilmiah. Format kolom sebagai teks."};
+ if(!/^\d+$/.test(n))return{e:"nomor ID harus angka."};
+ if(t==="NIP"&&n.length!==18)return{e:"NIP terdiri dari 18 angka."};
+ if(t==="NUPTK"&&n.length!==16)return{e:"NUPTK terdiri dari 16 angka."};
+ return{t,n}}
+function nomorBerikut(pref,role){return Math.max(0,...S.users.filter(u=>u.role===role).map(u=>parseInt(String(u.code).split("-")[1])||0))}
+function olahGuru(B){
+ const gagal=[],baru=[],pakai=new Set(S.users.map(u=>String(u.code).toLowerCase()));let nmax=nomorBerikut("GRU","guru");
+ B.slice(1).forEach((r,i)=>{const c=k=>String(r[k]==null?"":r[k]).trim(),no=i+2;
+  if(!c(0)&&!c(1)&&!c(2))return;if(/^CONTOH/i.test(c(0)))return;
+  if(!c(0))return gagal.push("Baris "+no+": nama wajib diisi.");
+  let lv=c(3).split(/[,;/\s]+/).map(lvOf).filter(Boolean);lv=LV.filter(l=>lv.includes(l));
+  if(!lv.length){const l=lvOf(c(2));lv=l?[l]:LV.slice()}
+  const id=cekId(c(4),c(5));if(id.e)return gagal.push("Baris "+no+": "+id.e);
+  let pass=c(7);if(!pass)pass=rnd();else if(pass.length<8)return gagal.push("Baris "+no+": sandi minimal 8 karakter.");
+  let code=c(6);
+  if(code){if(!okCode(code))return gagal.push("Baris "+no+": "+CODEMSG);if(pakai.has(code.toLowerCase()))return gagal.push("Baris "+no+": kode masuk "+code+" sudah dipakai.")}
+  else{do{code="GRU-"+String(++nmax).padStart(2,"0")}while(pakai.has(code.toLowerCase()))}
+  pakai.add(code.toLowerCase());
+  baru.push({code,pass,name:c(0),role:"guru",className:c(2),levels:lv,subject:c(1),active:true,idType:id.t,idNo:id.n})});
+ baru.forEach(u=>S.users.push(u));akunBaru.guru=baru.map(u=>[u.name,"Guru",u.code,u.pass]);
+ info.guru=baru.length+" guru ditambahkan, "+gagal.length+" baris dilewati."+(gagal.length?"\n"+gagal.slice(0,15).join("\n"):"");
+ save();main();toast("Impor guru selesai.")}
+function olahWali(B){
+ const gagal=[],baru=[],pakai=new Set(S.users.map(u=>String(u.code).toLowerCase())),kls=new Map(),dipakai=new Set();let nmax=nomorBerikut("WLI","wali");
+ act().forEach(s=>{const k=wlK(s.cls);if(!kls.has(k))kls.set(k,String(s.cls).trim())});
+ B.slice(1).forEach((r,i)=>{const c=k=>String(r[k]==null?"":r[k]).trim(),no=i+2;
+  if(!c(0)&&!c(1))return;if(/^CONTOH/i.test(c(0)))return;
+  if(!c(0)||!c(1))return gagal.push("Baris "+no+": nama dan kelas wajib diisi.");
+  const kk=wlK(c(1));if(!kls.has(kk))return gagal.push("Baris "+no+": kelas "+c(1)+" tidak ada di data siswa. Impor siswa dulu.");
+  const kelas=kls.get(kk),w=waliOf(kelas);if(w)return gagal.push("Baris "+no+": kelas "+kelas+" sudah punya wali kelas: "+w.name+".");
+  if(dipakai.has(kk))return gagal.push("Baris "+no+": kelas "+kelas+" muncul dua kali di berkas.");
+  const id=cekId(c(2),c(3));if(id.e)return gagal.push("Baris "+no+": "+id.e);
+  let pass=c(5);if(!pass)pass=rnd();else if(pass.length<8)return gagal.push("Baris "+no+": sandi minimal 8 karakter.");
+  let code=c(4);
+  if(code){if(!okCode(code))return gagal.push("Baris "+no+": "+CODEMSG);if(pakai.has(code.toLowerCase()))return gagal.push("Baris "+no+": kode masuk "+code+" sudah dipakai.")}
+  else{do{code="WLI-"+String(++nmax).padStart(2,"0")}while(pakai.has(code.toLowerCase()))}
+  pakai.add(code.toLowerCase());dipakai.add(kk);
+  baru.push({code,pass,name:c(0),role:"wali",className:kelas,active:true,idType:id.t,idNo:id.n})});
+ baru.forEach(u=>S.users.push(u));akunBaru.wali=baru.map(u=>[u.name,"Wali kelas "+u.className,u.code,u.pass]);
+ info.wali=baru.length+" wali kelas ditambahkan, "+gagal.length+" baris dilewati."+(gagal.length?"\n"+gagal.slice(0,15).join("\n"):"");
+ save();main();toast("Impor wali kelas selesai.")}
+function olahNilai(T){
+ const ok=new Set(nStu(nv.cls).map(s=>s.nis));let n=0;const gagal=[];
+ T.slice(1).forEach((r,i)=>{const nis=String(r[0]==null?"":r[0]).trim(),v=String(r[2]==null?"":r[2]).trim(),no=i+2;
+  if(!nis)return;if(!ok.has(nis))return gagal.push("Baris "+no+": NIS "+nis+" bukan siswa kelas "+nv.cls+".");
+  if(v==="")return;const x=parseFloat(v.replace(",","."));
+  if(isNaN(x)||x<0||x>100)return gagal.push("Baris "+no+": nilai harus angka 0 sampai 100.");
+  nv.sc[nis]=String(x);n++});
+ if(!n&&gagal.length){toast("Tidak ada nilai yang terbaca. Pilih kelas yang sama dengan templat.");}
+ else toast(n+" nilai dimuat ke formulir"+(gagal.length?", "+gagal.length+" baris dilewati":"")+". Periksa lalu tekan Simpan.");
+ info.nilai=gagal.length?gagal.slice(0,10).join("\n"):"";
+ main()}
+async function impor(jenis,e){
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ if(jenis==="nilai"?!isG():!isA())return;
+ if(jenis==="nilai"&&!nv.cls){toast("Pilih kelas dulu sebelum impor nilai.");return}
+ const olah={guru:olahGuru,wali:olahWali,nilai:olahNilai}[jenis];
+ try{
+  if(/\.(doc|xlsx?)$/i.test(f.name)){toast("Simpan sebagai Word (.docx) atau CSV.");return}
+  let T;
+  if(/\.docx$/i.test(f.name)){const tt=await bacaTabel(await f.arrayBuffer());T=tt.find(t=>t.length&&cocok[jenis](t));if(!T){toast("Tabel tidak sesuai. Pakai templat dari aplikasi.");return}}
+  else{T=pecah(await f.text());if(!T.length||!cocok[jenis](T)){toast("Berkas tidak sesuai templat. Pakai templat dari aplikasi.");return}}
+  olah(T)
+ }catch(err){toast("Berkas tidak bisa dibaca. Pakai templat dari aplikasi.")}}
+function unduhAkun(jenis){if(!isA())return;const L=akunBaru[jenis];if(!L.length){toast("Belum ada akun baru dari impor.");return}
+ csvUnduh("akun-"+jenis+"-baru-RAHASIA.csv",[["Nama","Peran","Kode akses","Sandi"]].concat(L))}
+
+/* ---------- kartu di halaman ---------- */
+const tombol=(jenis,label)=>'<div class="row"><button type="button" class="bs sm" onclick="TplX.unduh(\''+jenis+'\',\'docx\')">Templat Word</button><button type="button" class="bs sm" onclick="TplX.unduh(\''+jenis+'\',\'csv\')">Templat CSV</button><label class="bp sm" style="cursor:pointer">'+label+'<input type="file" accept=".docx,.csv,text/csv" onchange="TplX.impor(\''+jenis+'\',event)" hidden></label></div>';
+function kartu(jenis){
+ const hasil=info[jenis]?'<p style="white-space:pre-line;margin-top:10px">'+esc(info[jenis])+'</p>':"";
+ if(jenis==="guru")return'<div id="tplCard" class="card" style="margin-bottom:16px"><h3>Isi data guru lewat templat</h3><p class="mu" style="margin:6px 0 10px">1. Unduh templat Word (atau CSV). 2. Isi tabelnya. 3. Simpan. 4. Impor.</p>'+tombol("guru","Impor data guru")+hasil+(akunBaru.guru.length?'<div class="row" style="margin-top:10px"><button type="button" class="bs sm" onclick="TplX.akun(\'guru\')">Unduh akun guru hasil impor</button></div>':"")+'</div>';
+ if(jenis==="wali")return'<div id="tplCard" class="card" style="margin-bottom:16px"><h3>Isi data wali kelas lewat templat</h3><p class="mu" style="margin:6px 0 10px">1. Unduh templat Word (atau CSV). 2. Isi tabelnya. 3. Simpan. 4. Impor.</p>'+tombol("wali","Impor data wali kelas")+hasil+(akunBaru.wali.length?'<div class="row" style="margin-top:10px"><button type="button" class="bs sm" onclick="TplX.akun(\'wali\')">Unduh akun wali kelas hasil impor</button></div>':"")+'</div>';
+ return'<div id="tplCard" class="card" style="margin-bottom:16px"><h3>Isi nilai lewat templat</h3><p class="mu" style="margin:6px 0 10px">Templat berisi daftar siswa kelas '+esc(nv.cls)+'. Isi kolom Nilai, impor, lalu periksa dan tekan Simpan.</p>'+tombol("nilai","Impor nilai")+hasil+'</div>'}
+const _main=main;
+main=function(){
+ _main();
+ const m=document.getElementById("main");if(!S.currentUser||!m)return;
+ const old=document.getElementById("tplCard");if(old)old.remove();
+ const jenis=isA()&&tab==="guru"?"guru":isA()&&tab==="wali"?"wali":isG()&&tab==="nilai"&&nv.cls?"nilai":"";
+ if(!jenis)return;
+ const h=m.querySelector(".hero");
+ if(h)h.insertAdjacentHTML("afterend",kartu(jenis));else m.insertAdjacentHTML("afterbegin",kartu(jenis));
+};
+window.TplX={unduh,impor,akun:unduhAkun,_t:{buatDocx,bacaTabel,pecah,olahGuru,olahWali,olahNilai,cekId}};
+if(S.currentUser)render();
+})();
+
+</script>
+<script>
+/* Perbaikan: sandi di-hash, ganti sandi bawaan, nilai kelas untuk wali, peran ganda guru-wali. */
+(function(){
+function sha256(m){
+ const P=[];for(let n=2;P.length<64;n++)if(P.every(p=>n%p))P.push(n);
+ const fr=x=>((x-Math.floor(x))*4294967296)>>>0,K=P.map(p=>fr(Math.cbrt(p)));let H=P.slice(0,8).map(p=>fr(Math.sqrt(p)));
+ const b=[...new TextEncoder().encode(m)],l=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);
+ for(let i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);
+ const R=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24|b[o+4*i+1]<<16|b[o+4*i+2]<<8|b[o+4*i+3])>>>0;
+  for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(R(a,7)^R(a,18)^(a>>>3))+w[i-7]+(R(c,17)^R(c,19)^(c>>>10)))>>>0}
+  let[a,b2,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){const t1=(h+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((R(a,2)^R(a,13)^R(a,22))+((a&b2)^(a&c)^(b2&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b2;b2=a;a=(t1+t2)>>>0}
+  H=H.map((x,i)=>(x+[a,b2,c,d,e,f,g,h][i])>>>0)}
+ return H.map(x=>x.toString(16).padStart(8,"0")).join("")}
+const isH=p=>/^h1\$/.test(p||""),cocok=(h,p)=>{const q=h.split("$");return sha256(q[1]+p)===q[2]};
+const buat=p=>{const s=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>x.toString(16).padStart(2,"0")).join("");return"h1$"+s+"$"+sha256(s+p)};
+/* login: sandi lama (teks) dikonversi jadi hash saat pertama kali berhasil masuk */
+const _login=login;
+login=function(c,p){
+ const u=S.users.find(x=>x.code.toLowerCase()===String(c).trim().toLowerCase()&&x.active);let r=null,bawaan=false;
+ if(u&&isH(u.pass)&&cocok(u.pass,p)){r=u.pass;u.pass=p}
+ try{_login(c,p)}finally{if(r!==null)u.pass=r}
+ if(u&&S.currentUser&&S.currentUser.code===u.code){
+  if(!isH(u.pass)){bawaan=u.pass==="admin123";u.pass=buat(u.pass)}
+  if(S.currentUser!==u)S.currentUser.pass=u.pass;
+  save();
+  if(bawaan){go("pengaturan");toast("Sandi bawaan harus diganti sekarang. Isi bagian Ganti sandi saya.")}}};
+if(window.X&&X.pw){const _p=X.pw;X.pw=function(e){const u=S.users.find(x=>x.code===S.currentUser.code),cur=document.getElementById("pw0");let r=null;
+ if(u&&cur&&isH(u.pass)&&cocok(u.pass,cur.value)){r=u.pass;u.pass=cur.value}
+ try{_p(e)}finally{if(r!==null&&cur&&u.pass===cur.value)u.pass=r}
+ if(u&&!isH(u.pass)){u.pass=buat(u.pass);if(S.currentUser!==u)S.currentUser.pass=u.pass;save()}}}
+/* nilai kelas untuk wali kelas (hanya baca) */
+const _tabs=tabs;tabs=function(r){const t=_tabs(r);if(r==="guru")return t.filter(x=>x.id!=="hadir");if(r==="wali"){const i=t.findIndex(x=>x.id==="wcatat");t.splice(i<0?t.length:i+1,0,{id:"wnilai",label:"Nilai kelas"})}return t};
+IC.wnilai=IC.wcatat||IC.hadir||"";
+function viewNilai(){const u=S.currentUser,k=wlK(u.className),st=act().filter(s=>wlK(s.cls)===k).sort((a,b)=>a.name.localeCompare(b.name)),N=S.nilai.filter(x=>wlK(x.cls)===k),mp=[...new Set(N.map(x=>x.mapel||"Mapel"))].sort();
+ const rata=a=>a.length?Math.round(a.reduce((p,q)=>p+q,0)/a.length*10)/10:"-",avg=(n,m)=>rata(N.filter(x=>(x.mapel||"Mapel")===m&&x.sc&&x.sc[n]!=null).map(x=>x.sc[n]));
+ return hero("Nilai kelas • "+esc(u.className),"Rata-rata nilai tiap siswa per mata pelajaran, dari nilai yang diinput guru mapel. Hanya dibaca.")+(N.length?'<div class="card"><div class="tw"><table><thead><tr><th>Siswa</th>'+mp.map(m=>'<th>'+esc(m)+'</th>').join("")+'<th>Rata-rata</th></tr></thead><tbody>'+st.map(s=>{const a=mp.map(m=>avg(s.nis,m));return'<tr><td>'+esc(s.name)+'</td>'+a.map(x=>'<td>'+x+'</td>').join("")+'<td><b>'+rata(a.filter(x=>x!=="-"))+'</b></td></tr>'}).join("")+'</tbody></table></div></div>':'<div class="card"><p class="mu">Belum ada nilai untuk kelas ini di perangkat ini. Nilai muncul setelah guru mapel menginputnya.</p></div>')}
+/* peran ganda: akun guru dan akun wali dengan nama sama otomatis terhubung */
+const pasangan=()=>{const u=S.currentUser;if(!u||!["guru","wali"].includes(u.role))return null;const o=u.role==="guru"?"wali":"guru",n=String(u.name).trim().toLowerCase();return S.users.find(x=>x.role===o&&x.active&&String(x.name).trim().toLowerCase()===n)||null};
+function ganti(){const p=pasangan();if(!p)return;S.currentUser=p;tab=tabs(p.role)[0].id;save();render()}
+const _main=main;
+main=function(){
+ if(S.currentUser&&S.currentUser.role==="guru"&&tab==="hadir")tab="mengajar";
+ _main();if(!S.currentUser)return;
+ const m=document.getElementById("main");
+ if(S.currentUser.role==="wali"&&tab==="wnilai"&&m)m.innerHTML=viewNilai();
+ if(S.currentUser.role==="wali"&&tab==="wsiswa"&&m&&!document.getElementById("wkCard")){
+  const L=scoped().slice().sort((x,y)=>x.name.localeCompare(y.name)),h=m.querySelector(".hero"),
+  c='<div id="wkCard" class="card" style="margin-bottom:16px"><h3 style="margin-bottom:6px">Koreksi kehadiran kelas</h3><p class="mu" style="margin-bottom:10px">Ubah status siswa yang datanya tidak sesuai (lupa kartu, izin, sakit, dinas). Alasan wajib, tercatat di riwayat, dan orang tua menerima pembaruan WA.</p><div class="row"><select id="wkS" aria-label="Siswa">'+L.map(s=>'<option value="'+esc(s.nis)+'">'+esc(s.name)+'</option>').join("")+'</select><button type="button" class="bp sm" onclick="if(document.getElementById(\'wkS\').value)corr(document.getElementById(\'wkS\').value)">Koreksi status</button><button type="button" class="bs sm" onclick="allPresent()">Tandai hadir sekelas</button></div></div>';
+  if(L.length)h?h.insertAdjacentHTML("afterend",c):m.insertAdjacentHTML("afterbegin",c)}
+ const hd=document.querySelector("header.top"),p=pasangan();let b=document.getElementById("swRole");
+ if(!p){if(b)b.remove()}else if(hd){if(!b){b=document.createElement("button");b.id="swRole";b.className="bs sm";b.onclick=ganti;hd.appendChild(b)}b.textContent="Masuk sebagai "+(p.role==="wali"?"Wali kelas":"Guru")}};
+window.Perbaikan={sha256};
+if(S.currentUser)render();
+})();
+
+</script>
+<script>
+/* Sinkron data antar HP (laporan, nilai, catatan, UAS, pengumuman) lewat Google Sheet + Apps Script, dan fitur Pengumuman. */
+(function(){
+const COL=["reports","nilai","catatan","uas","pengumuman"],KC="sinkron_cfg_v1",KM="sinkron_meta_v1";
+const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},W=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+S.pengumuman=S.pengumuman||[];
+const cfg=()=>{const c=J(KC,{});return c.url&&c.k?c:null};
+let sib=false,tm=0,ket="";
+async function api(aksi,ex){const c=cfg();if(!c)throw new Error("belum diatur");
+ const r=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({aksi,kunci:c.k},ex))}),j=await r.json();
+ if(!j.ok)throw new Error(j.pesan||"ditolak");return j}
+const _s=save;
+async function sinkron(){
+ if(sib||!cfg()||!navigator.onLine)return;sib=true;
+ try{
+  const m=J(KM,{sejak:0,snap:{}}),kini={},kirim=[];
+  COL.forEach(c=>(S[c]||[]).forEach(o=>{if(!o||!o.id)return;const k=c+"|"+o.id,s=JSON.stringify(o);kini[k]=s;if(m.snap[k]!==s)kirim.push({c,id:o.id,v:o})}));
+  Object.keys(m.snap).forEach(k=>{if(!(k in kini)){const p=k.split("|");kirim.push({c:p[0],id:p[1],x:1})}});
+  if(kirim.length){await api("dorong",{data:kirim});kirim.forEach(d=>{const k=d.c+"|"+d.id;if(d.x)delete m.snap[k];else m.snap[k]=kini[k]})}
+  const j=await api("tarik",{sejak:m.sejak});let ubah=false;
+  j.data.forEach(d=>{if(!COL.includes(d.c))return;const k=d.c+"|"+d.id,arr=S[d.c]=S[d.c]||[],i=arr.findIndex(o=>o.id===d.id);
+   if(d.x){if(i>=0){arr.splice(i,1);ubah=true}delete m.snap[k];return}
+   const s=JSON.stringify(d.v);
+   if(i>=0){const l=JSON.stringify(arr[i]);if(l===s){m.snap[k]=s;return}if(m.snap[k]!==l)return;arr[i]=d.v}else arr.unshift(d.v);
+   m.snap[k]=s;ubah=true});
+  m.sejak=j.t;W(KM,m);ket="Sinkron "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:TZ});
+  if(ubah){_s();const e=document.activeElement;if(S.currentUser&&!(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)))main()}else pil()
+ }catch(e){ket="Gagal sinkron";pil()}finally{sib=false}}
+save=function(){_s();clearTimeout(tm);tm=setTimeout(sinkron,3000)};
+function pil(){const hd=document.querySelector("header.top");if(!hd||!S.currentUser)return;let b=document.getElementById("snkPill");
+ if(!b){b=document.createElement("button");b.id="snkPill";b.className="bs sm";b.onclick=()=>{if(!cfg())toast("Atur kode sinkron di menu Pengaturan.");else{sinkron();toast("Menyinkronkan...")}};hd.appendChild(b)}
+ b.textContent=cfg()?(ket||"Sinkron..."):"Belum tersinkron"}
+async function simpanKode(){const v=(document.getElementById("snkIn").value||"").trim(),i=v.lastIndexOf("#"),url=v.slice(0,i),k=v.slice(i+1);
+ if(i<0||!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url)||!k){toast("Format: alamat-server/exec#kunci");return}
+ W(KC,{url,k});W(KM,{sejak:0,snap:{}});toast("Menguji server...");
+ try{await api("tarik",{sejak:Date.now()});toast("Terhubung. Data mulai disinkronkan.");sinkron();main()}catch(e){localStorage.removeItem(KC);toast("Gagal: "+e.message+". Periksa alamat dan kunci.")}}
+function putus(){if(confirm("Putuskan sinkron di HP ini? Data di HP tetap ada.")){localStorage.removeItem(KC);localStorage.removeItem(KM);ket="";main()}}
+const post=e=>{e.preventDefault();const t=document.getElementById("piT").value.trim();if(!t)return;S.pengumuman.unshift({id:"PG-"+Date.now(),oleh:S.currentUser.name,tgl:stamp(),teks:t});save();main();toast("Pengumuman dikirim.")};
+const del=id=>{if(!confirm("Hapus pengumuman ini?"))return;S.pengumuman=S.pengumuman.filter(x=>x.id!==id);save();main()};
+const _tabs=tabs;tabs=function(r){const t=_tabs(r).slice();t.splice(Math.max(t.length-1,0),0,{id:"info",label:"Pengumuman"});return t};
+IC.info="📢";
+function viewInfo(){const r=S.currentUser.role,bisa=r==="kepsek"||r==="admin";
+ return hero("Pengumuman sekolah","Informasi dari kepala sekolah dan admin untuk semua pengguna.")+(bisa?'<div class="card" style="margin-bottom:16px"><form onsubmit="Snk.post(event)" style="display:flex;flex-direction:column;gap:10px"><textarea id="piT" rows="3" required placeholder="Tulis pengumuman"></textarea><button class="bp">Kirim pengumuman</button></form></div>':"")+
+ '<div class="card">'+(S.pengumuman.length?S.pengumuman.map(x=>'<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><b>'+esc(x.oleh)+'</b> <span class="mu">'+esc(x.tgl)+'</span><p style="white-space:pre-line;margin-top:4px">'+esc(x.teks)+'</p>'+(bisa?'<button class="bs sm" onclick="Snk.del(\''+x.id+'\')">Hapus</button>':"")+'</div>').join(""):'<p class="mu">Belum ada pengumuman.</p>')+'</div>'}
+const _main=main;
+main=function(){
+ _main();if(!S.currentUser)return;const m=document.getElementById("main");pil();
+ if(tab==="info"&&m)m.innerHTML=viewInfo();
+ if(tab==="pengaturan"&&m&&!document.getElementById("snkCard"))m.insertAdjacentHTML("afterbegin",'<div id="snkCard" class="card" style="margin-bottom:16px"><h3>Sinkron data antar HP</h3><p class="mu" style="margin:6px 0 10px">'+(cfg()?"Terhubung ke server. "+esc(ket):"Belum terhubung. Tempel kode sinkron dari administrator.")+'</p><input id="snkIn" placeholder="https://script.google.com/.../exec#kunci" autocomplete="off"><div class="row" style="margin-top:10px"><button type="button" class="bp sm" onclick="Snk.simpan()">Simpan & uji</button><button type="button" class="bs sm" onclick="Snk.sinkron()">Sinkron sekarang</button>'+(cfg()?'<button type="button" class="bs sm" onclick="Snk.putus()">Putuskan</button>':"")+'</div></div>')};
+window.Snk={post,del,sinkron,simpan:simpanKode,putus};
+window.addEventListener("online",sinkron);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sinkron()});setInterval(sinkron,60000);setTimeout(sinkron,2500);
+if(S.currentUser)render();
+})();
+
+</script>
+<script>
+/* v8.1: animasi interaktif di setiap halaman dan pelengkap tugas per peran. */
+(function(){
+const css=document.createElement("style");
+css.textContent=`
+@keyframes hdMasuk{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes hdLompat{30%{transform:translateY(-12px) rotate(-8deg)}60%{transform:translateY(0) rotate(6deg)}}
+@keyframes hdAyun{50%{transform:translateY(-5px)}}
+@keyframes hdJatuh{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+@keyframes hdRiak{to{transform:scale(18);opacity:0}}
+#main.hd-baru>*{animation:hdMasuk .45s ease both}
+#main.hd-baru>:nth-child(2){animation-delay:.06s}#main.hd-baru>:nth-child(3){animation-delay:.12s}#main.hd-baru>:nth-child(4){animation-delay:.18s}#main.hd-baru>:nth-child(n+5){animation-delay:.24s}
+.hd-teman{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:14px;cursor:pointer;font:inherit;color:inherit}
+.hd-ikon{font-size:34px;display:inline-block;animation:hdAyun 2.4s ease-in-out infinite}
+.hd-teman.lompat .hd-ikon{animation:hdLompat .7s}
+.hd-kertas{position:fixed;top:-14px;width:9px;height:14px;z-index:9999;pointer-events:none;animation:hdJatuh 1.8s ease-in forwards}
+.hd-riak{position:fixed;width:12px;height:12px;margin:-6px;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;z-index:9998;animation:hdRiak .5s ease-out forwards}
+.hd-baris{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+@media (prefers-reduced-motion:reduce){#main.hd-baru>*,.hd-ikon{animation:none!important}.hd-kertas,.hd-riak{display:none}}
+@media print{.hd-teman,.hd-kertas,.hd-riak,.hd-tambah{display:none!important}}`;
+document.head.appendChild(css);
+const tenang=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+function pesta(){if(tenang())return;const w=["#ef4444","#f59e0b","#22c55e","#3b82f6","#a855f7"];
+ for(let i=0;i<36;i++){const e=document.createElement("i");e.className="hd-kertas";e.style.cssText="left:"+Math.random()*100+"vw;background:"+w[i%5]+";animation-delay:"+Math.random()*.5+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}}
+document.addEventListener("pointerdown",e=>{if(tenang()||!e.target.closest("button"))return;const r=document.createElement("i");r.className="hd-riak";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),550)});
+const _toast=toast;
+toast=function(m){_toast(m);if(/tersimpan|terkirim|tercatat|dikirim|ditambahkan/i.test(m)&&!/gagal|belum|tidak/i.test(m))pesta()};
+
+/* teman halaman: ikon dan semangat sesuai halaman */
+const IKON={ringkasan:"🗂️",siswa:"🎒",guru:"👩‍🏫",wali:"🤝",akun:"🔑",qr:"🔳",cetak:"🖨️",identitas:"🏫",lgn:"🎨",audit:"🕘",info:"📣",pengaturan:"⚙️",mengajar:"📝",hadir:"✅",nilai:"💯",uas:"✏️",kirimwa:"💬",lapor:"📨",belum:"🔔",bulanan:"📅",walidash:"🏡",wsiswa:"🧒",wcatat:"📒",wnilai:"📊",uasabs:"🗒️",dash:"🔭",kguru:"🧑‍🏫",rekapkls:"📈",scan:"📷",rekapsiswa:"⭐",wa:"💌"};
+const KATA=["Semangat! Satu langkah kecil hari ini berarti besar.","Terima kasih sudah teliti.","Jangan lupa minum air, ya.","Senyum dulu, baru lanjut bekerja 😊","Data yang rapi memudahkan semua orang.","Kerja bagus, teruskan!"];
+let ke=Math.floor(Math.random()*KATA.length);
+
+/* pelengkap tugas pokok per peran */
+const baris=(a,b)=>'<div class="hd-baris"><span>'+a+'</span><b>'+b+'</b></div>';
+const kartu=(j,isi)=>'<div class="card hd-tambah" style="margin-bottom:16px"><h3 style="margin-bottom:6px">'+j+'</h3>'+isi+'</div>';
+const tombol=(l,t)=>'<button type="button" class="bs sm" onclick="go(\''+t+'\')">'+l+'</button>';
+function tambahan(r,t){
+ const a=act();
+ if(r==="admin"&&t==="ringkasan"){
+  const akun=new Set(S.users.filter(u=>u.role==="siswa"&&u.active).map(u=>u.nis)),wk=new Set(S.users.filter(u=>u.role==="wali"&&u.active).map(u=>wlK(u.className||"")));
+  const tanpaWa=a.filter(s=>String(s.wa||"").replace(/\D/g,"").length<10).length,tanpaAkun=a.filter(s=>!akun.has(s.nis)).length,tanpaWali=[...new Set(a.map(s=>s.cls))].filter(c=>!wk.has(wlK(c)));
+  return kartu("Cek kelengkapan data",baris("Siswa tanpa nomor WA ortu",tanpaWa)+baris("Siswa belum punya akun",tanpaAkun)+baris("Kelas tanpa wali kelas",tanpaWali.length?esc(tanpaWali.join(", ")):"0")+'<div class="row" style="margin-top:10px">'+tombol("Data siswa","siswa")+tombol("Data wali kelas","wali")+'</div>')}
+ if(r==="kepsek"&&t==="dash"){
+  const baru=S.reports.filter(x=>x.status!=="Sudah dibaca").length,tidak=a.filter(s=>["Sakit","Izin","Alpa"].includes(s.status)).length,belum=a.filter(s=>!s.status).length;
+  return kartu("Perlu tindak lanjut",baris("Laporan belum dibaca",baru)+baris("Siswa sakit, izin, atau alpa hari ini",tidak)+baris("Siswa belum tercatat hari ini",belum)+'<div class="row" style="margin-top:10px">'+tombol("Kehadiran guru","kguru")+tombol("Rekap per kelas","rekapkls")+'</div>')}
+ if(r==="petugas"&&t==="scan"){
+  const masuk=a.filter(s=>s.status==="Hadir"||s.status==="Terlambat"),akhir=masuk.slice().filter(s=>s.time&&s.time!=="-").sort((x,y)=>String(y.time).localeCompare(String(x.time))).slice(0,5),p=a.length?Math.round(masuk.length/a.length*100):0;
+  return kartu("Kedatangan hari ini",'<progress max="100" value="'+p+'" style="width:100%" aria-label="Persentase datang"></progress>'+baris("Sudah datang",masuk.length+" dari "+a.length)+baris("Terlambat",a.filter(s=>s.status==="Terlambat").length)+(akhir.length?'<p class="mu" style="margin-top:8px">Terakhir tercatat</p>'+akhir.map(s=>baris(esc(s.name)+" • "+esc(s.cls),esc(s.time))).join(""):""))}
+ if((r==="siswa"&&t==="rekapsiswa")||(r==="ortu"&&t==="wa"))
+  return kartu("Ajukan izin atau sakit",'<p class="mu">Susun pesan, lalu pilih kontak wali kelas di WhatsApp.</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><select id="hdJenis" aria-label="Jenis"><option>Sakit</option><option>Izin</option></select><input id="hdAlasan" placeholder="Alasan singkat" aria-label="Alasan"><button type="button" class="bp" onclick="Hidup.izin()">Susun pesan WhatsApp</button></div>');
+ return "";
+}
+function izin(){
+ const u=S.currentUser,s=S.students.find(x=>x.nis===u.nis),al=document.getElementById("hdAlasan").value.trim();
+ if(!s){toast("Data siswa tidak ditemukan.");return}if(!al){toast("Isi alasan dulu.");return}
+ const tgl=new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:TZ});
+ window.open("https://wa.me/?text="+encodeURIComponent("Yth. Wali Kelas "+s.cls+",\nMohon izin, "+s.name+" (NIS "+s.nis+") tidak masuk pada "+tgl+" karena "+document.getElementById("hdJenis").value.toLowerCase()+": "+al+".\nTerima kasih."),"_blank");
+}
+window.Hidup={izin};
+
+let lalu="";
+const _main=main;
+main=function(){
+ const m=document.getElementById("main"),u=S.currentUser,kunci=u?u.code+"|"+tab:"",isian=["hdJenis","hdAlasan"].map(i=>(document.getElementById(i)||{}).value);
+ _main();if(!u||!m)return;
+ const t=tab,h=m.querySelector(".hero"),letak=(html)=>{if(h&&h.parentNode===m)h.insertAdjacentHTML("afterend",html);else m.insertAdjacentHTML("afterbegin",html)};
+ if(!m.querySelector(".hd-tambah")){const x=tambahan(u.role,t);if(x){letak(x);["hdJenis","hdAlasan"].forEach((i,n)=>{const e=document.getElementById(i);if(e&&isian[n])e.value=isian[n]})}}
+ if(!m.querySelector(".hd-teman"))letak('<button type="button" class="card hd-teman"><span class="hd-ikon" aria-hidden="true">'+(IKON[t]||"✨")+'</span><span aria-live="polite"><b>Halo, '+esc(u.name)+'!</b><br><span class="mu hd-kata">Ketuk saya untuk semangat baru.</span></span></button>');
+ const teman=m.querySelector(".hd-teman");
+ teman.onclick=()=>{teman.classList.remove("lompat");void teman.offsetWidth;teman.classList.add("lompat");ke=(ke+1)%KATA.length;teman.querySelector(".hd-kata").textContent=KATA[ke];pesta()};
+ /* animasi masuk hanya saat pindah halaman, bukan setiap penyegaran */
+ if(kunci!==lalu){lalu=kunci;m.classList.remove("hd-baru");void m.offsetWidth;m.classList.add("hd-baru");setTimeout(()=>m.classList.remove("hd-baru"),900)}
+};
+if(S.currentUser)render();
+})();
+</script>
+<script>
+/* v8.2: grafik perbandingan kehadiran per bulan, semester, dan tahun ajaran. */
+(function(){
+const BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+const ROLE=["kepsek","guru","wali","siswa","ortu"];
+let mode="bulan",ta=null,kelas="";
+const taDari=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);return m>=7?y:y-1};
+const nama=y=>y+"/"+(y+1);
+function daftar(){
+ const u=S.currentUser;
+ if(u.role==="siswa"||u.role==="ortu")return act().filter(s=>s.nis===u.nis);
+ return scoped();
+}
+function hitung(L,cocok){
+ const c={Hadir:0,Terlambat:0,Izin:0,Sakit:0,Dinas:0,Alpa:0};let tot=0,hari=0;
+ Object.keys(S.hist||{}).filter(cocok).forEach(d=>{let ada=false;L.forEach(s=>{const st=String(S.hist[d][s.nis]||"").split("|")[0];if(c[st]!=null){c[st]++;tot++;ada=true}});if(ada)hari++});
+ return{c,tot,hari,p:tot?Math.round((c.Hadir+c.Terlambat+c.Dinas)/tot*100):null};
+}
+const PASANG={kepsek:{dash:"siswa",rekapkls:"siswa",bulanan:"siswa",kguru:"guru",uasabs:"uas"},guru:{mengajar:"guru",belum:"siswa",bulanan:"siswa",uas:"uas"},wali:{walidash:"siswa",wsiswa:"siswa",lapor:"siswa",uasabs:"uas"},siswa:{rekapsiswa:"siswa"},ortu:{wa:"siswa",bulanan:"siswa"}};
+const JUDUL={siswa:"Grafik kehadiran siswa",guru:"Grafik pertemuan mengajar",uas:"Grafik kehadiran ujian"};
+const NOTE={siswa:"Hadir, terlambat, dan dinas dihitung hadir. Absensi dari HP lain ikut dihitung bila sinkron aktif.",guru:"Jumlah pertemuan yang disimpan guru. Hanya data yang sudah ada di HP ini.",uas:"Persentase siswa yang hadir ujian, dari data di HP ini."};
+const pel=()=>{try{return JSON.parse(localStorage.getItem("absensi_pel_v1"))||[]}catch(e){return[]}};
+function view(jenis,penuh){
+ const u=S.currentUser,anak=u.role==="siswa"||u.role==="ortu";
+ const P=pel().filter(x=>u.role!=="guru"||x.guru===u.code);
+ const U=(S.uas||[]).filter(e=>e.tgl&&(u.role!=="guru"||e.guru===u.code)&&(u.role!=="wali"||wlK(e.cls)===wlK(u.className)));
+ const semua=daftar(),K2=anak?[]:[...new Set((jenis==="siswa"?semua:jenis==="guru"?P:U).map(s=>s.cls))].sort();
+ if(!K2.includes(kelas))kelas="";
+ const L=kelas?semua.filter(s=>s.cls===kelas):semua;
+ const tanggal=jenis==="siswa"?Object.keys(S.hist||{}):(jenis==="guru"?P:U).map(x=>x.tgl);
+ const nilai=cocok=>{
+  if(jenis==="siswa")return hitung(L,cocok);
+  if(jenis==="guru"){const a=P.filter(x=>(!kelas||x.cls===kelas)&&cocok(x.tgl));return{n:a.length,hari:new Set(a.map(x=>x.tgl)).size,guru:new Set(a.map(x=>x.guru)).size}}
+  const c={Hadir:0,Sakit:0,Izin:0,Alpa:0};let tot=0;U.filter(e=>(!kelas||e.cls===kelas)&&cocok(e.tgl)).forEach(e=>Object.values(e.rows).forEach(r=>{if(c[r.h]!=null){c[r.h]++;tot++}}));
+  return{c,tot,p:tot?Math.round(c.Hadir/tot*100):null};
+ };
+ const tahun=[...new Set(tanggal.map(taDari).concat(taDari(todayS())))].sort();
+ if(!tahun.includes(ta))ta=taDari(todayS());
+ let G;
+ if(mode==="bulan")G=[7,8,9,10,11,12,1,2,3,4,5,6].map(m=>{const k=(m>=7?ta:ta+1)+"-"+String(m).padStart(2,"0");return[BLN[m-1]+" "+k.slice(0,4),nilai(d=>d.startsWith(k))]});
+ else if(mode==="semester")G=tahun.flatMap(y=>[["Ganjil "+nama(y),nilai(d=>taDari(d)===y&&+d.slice(5,7)>=7)],["Genap "+nama(y),nilai(d=>taDari(d)===y&&+d.slice(5,7)<7)]]);
+ else G=tahun.map(y=>["TA "+nama(y),nilai(d=>taDari(d)===y)]);
+ const opsi=(v,l,s)=>'<option value="'+esc(v)+'"'+(String(v)===String(s)?" selected":"")+'>'+esc(l)+'</option>';
+ const maks=Math.max(1,...G.map(g=>g[1].n||0));
+ const kosong=!G.some(g=>jenis==="guru"?g[1].n:g[1].tot);
+ const lebar=v=>jenis==="guru"?v.n/maks*100:v.p||0,teks=v=>jenis==="guru"?v.n:v.p==null?"–":v.p+"%";
+ const kolom=jenis==="siswa"?["%","Hari","H","T","I","S","D","A"]:jenis==="guru"?["Pertemuan","Hari","Guru"]:["%","H","S","I","A"];
+ const sel=v=>jenis==="siswa"?[v.p==null?"–":v.p,v.hari,v.c.Hadir,v.c.Terlambat,v.c.Izin,v.c.Sakit,v.c.Dinas,v.c.Alpa]:jenis==="guru"?[v.n,v.hari,v.guru]:[v.p==null?"–":v.p,v.c.Hadir,v.c.Sakit,v.c.Izin,v.c.Alpa];
+ return '<div class="gf-panel">'+(penuh?hero("Grafik kehadiran","Perbandingan per bulan, per semester, dan per tahun ajaran."):"")+
+ '<div class="card" style="margin-bottom:14px"><h3>'+JUDUL[jenis]+(kelas?" • "+esc(kelas):"")+'</h3><div class="row" role="group" aria-label="Jenis perbandingan" style="margin-top:8px">'+[["bulan","Per bulan"],["semester","Per semester"],["tahun","Per tahun"]].map(x=>'<button type="button" class="'+(mode===x[0]?"bp":"bs")+' sm" aria-pressed="'+(mode===x[0])+'" onclick="Grafik.mode(\''+x[0]+'\')">'+x[1]+'</button>').join("")+'</div>'+
+ (mode==="bulan"?'<label style="display:block;margin-top:10px">Tahun ajaran<select onchange="Grafik.ta(this.value)">'+tahun.map(y=>opsi(y,nama(y),ta)).join("")+'</select></label>':'')+
+ (K2.length>1?'<label style="display:block;margin-top:10px">Kelas<select onchange="Grafik.kelas(this.value)">'+opsi("","Semua kelas",kelas)+K2.map(c=>opsi(c,c,kelas)).join("")+'</select></label>':'')+
+ '<p class="mu" style="margin-top:8px">'+NOTE[jenis]+'</p>'+(kosong?'<p style="margin-top:8px"><b>Belum ada data untuk periode ini.</b> Grafik terisi setelah absensi disimpan.</p>':'')+
+ '<div class="gf gv" aria-hidden="true">'+G.map((g,i)=>'<div class="gv-c"><b>'+teks(g[1])+'</b><div class="gv-t"><i style="height:'+lebar(g[1])+'%;background:'+(jenis==="guru"?"#2563eb":lebar(g[1])>=90?"#16a34a":lebar(g[1])>=75?"#f59e0b":"#dc2626")+';animation-delay:'+i*50+'ms"></i></div><span>'+esc(g[0])+'</span></div>').join("")+'</div>'+
+ '<details'+(penuh?" open":"")+' style="margin-top:8px"><summary>Tabel angka</summary><div class="tw" style="overflow-x:auto"><table><thead><tr><th>Periode</th>'+kolom.map(k=>'<th>'+k+'</th>').join("")+'</tr></thead><tbody>'+G.map(g=>'<tr><td>'+esc(g[0])+'</td>'+sel(g[1]).map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table></div></details>'+
+ (penuh?'<p style="margin-top:8px"><button type="button" class="bs sm" onclick="Pdf.cetak()">Simpan PDF</button></p>':'')+'</div></div>';
+}
+const css=document.createElement("style");
+css.textContent='.gf{margin-top:10px}.gf-b{display:grid;grid-template-columns:minmax(84px,34%) 1fr 44px;gap:8px;align-items:center;padding:4px 0;font-size:13px}.gf-b b{text-align:right}.gf-j{height:18px;border-radius:5px;background:rgba(100,116,139,.18);overflow:hidden}.gf-j i{display:block;height:100%;background:#2563eb;border-radius:0 4px 4px 0;transform-origin:left;animation:gfNaik .6s ease both}@keyframes gfNaik{from{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){.gf-j i{animation:none}}.gv{display:flex;align-items:flex-end;gap:8px;height:230px;overflow-x:auto;padding:4px 2px 0}.gv-c{flex:1;min-width:56px;height:100%;display:flex;flex-direction:column;align-items:center;font-size:12px;text-align:center}.gv-c b{margin-bottom:4px}.gv-t{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid rgba(100,116,139,.35)}.gv-t i{display:block;width:70%;max-width:48px;border-radius:8px 8px 0 0;transform-origin:bottom;animation:gvNaik .6s ease both}.gv-c span{margin-top:4px;word-break:break-word}@keyframes gvNaik{from{transform:scaleY(0)}}@media(prefers-reduced-motion:reduce){.gv-t i{animation:none}}@media print{.gf{display:none}}';
+document.head.appendChild(css);
+window.Grafik={mode:v=>{mode=v;main()},ta:v=>{ta=+v;main()},kelas:v=>{kelas=v;main()}};
+IC.grafik="📊";
+const _tabs=tabs;
+tabs=function(r){const t=_tabs(r).slice();if(ROLE.includes(r))t.splice(Math.min(2,t.length),0,{id:"grafik",label:"Grafik"});return t};
+const _main=main;
+main=function(){
+ _main();
+ const u=S.currentUser,m=document.getElementById("main");
+ if(!u||!m||!ROLE.includes(u.role))return;
+ m.querySelectorAll(".gf-panel").forEach(e=>e.remove());
+ if(tab==="grafik"){const teman=m.querySelector(".hd-teman");m.innerHTML=view("siswa",true);if(teman){const h=m.querySelector(".hero");if(h)h.after(teman);else m.prepend(teman)}return}
+ const jenis=(PASANG[u.role]||{})[tab];if(!jenis)return;
+ const t=document.createElement("div");t.innerHTML=view(jenis,false);const el=t.firstChild;
+ const h=m.querySelector(".hd-teman")||m.querySelector(".hero");
+ if(h)h.after(el);else m.prepend(el);
+};
+if(S.currentUser)render();
+})();
+</script>
+<script>
+/* v8.4: absensi harian siswa disinkronkan antar HP (memakai kode sinkron yang sama). */
+(function(){
+const KM="harian_meta_v1",PENCATAT=["petugas","guru","wali"],HARI=45,CONTOH=/^202600[1-6]$/;
+const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let sibuk=false,tunda=0,ket="";
+const cfg=()=>{const c=J("sinkron_cfg_v1",{});return c.url&&c.k?c:null};
+async function api(c,o){
+ const r=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({kunci:c.k},o))}),j=await r.json();
+ if(!j.ok)throw new Error(j.pesan==="Perintah tidak dikenal."?"Kode server perlu diperbarui.":j.pesan||"ditolak");return j;
+}
+const batas=()=>new Date(Date.parse(todayS()+"T00:00:00Z")-HARI*864e5).toISOString().slice(0,10);
+function ingat(m){
+ const b=batas();Object.keys(m.snap).forEach(k=>{if(k.slice(0,10)<b)delete m.snap[k]});
+ try{localStorage.setItem(KM,JSON.stringify(m))}catch(e){}
+}
+async function sinkron(){
+ const c=cfg();if(sibuk||!c||!navigator.onLine)return;sibuk=true;
+ try{
+  save(); /* memastikan pergantian hari dan riwayat sudah mutakhir */
+  let m=J(KM,null);if(!m||m.untuk!==c.url+"#"+c.k)m={untuk:c.url+"#"+c.k,sejak:0,snap:{},penuh:false};
+  const u=S.currentUser;
+  if(u&&PENCATAT.includes(u.role)){
+   const b=m.penuh?batas():"",kirim=[];
+   Object.keys(S.hist||{}).filter(d=>d>=b).forEach(d=>Object.keys(S.hist[d]).forEach(n=>{
+    if(S.set.demo!==false&&CONTOH.test(n))return;
+    if(m.snap[d+"|"+n]!==S.hist[d][n])kirim.push([d,n,S.hist[d][n]]);
+   }));
+   for(let i=0;i<kirim.length;i+=3000){const p=kirim.slice(i,i+3000);await api(c,{aksi:"harian_kirim",data:p});p.forEach(x=>m.snap[x[0]+"|"+x[1]]=x[2])}
+   m.penuh=true;ingat(m);
+  }
+  const j=await api(c,{aksi:"harian_ambil",sejak:m.sejak}),lama=batas();let ubah=false;
+  save();
+  j.data.forEach(([d,n,v])=>{
+   const k=d+"|"+n,ada=(S.hist[d]||{})[n];
+   /* perubahan di HP ini yang belum terkirim tidak ditimpa */
+   if(ada!==undefined&&ada!==v&&d>=lama&&m.snap[k]!==ada&&u&&PENCATAT.includes(u.role))return;
+   m.snap[k]=v;if(ada===v)return;
+   const s=d===S.day&&S.students.find(x=>x.nis===n&&!x.deleted),[st,jam]=String(v).split("|");
+   if(s){s.status=st;s.time=jam||"-";s.note=st+" (dari HP lain)";if(st==="Hadir"||st==="Terlambat")s.src="scan"}
+   (S.hist[d]=S.hist[d]||{})[n]=v;ubah=true;
+  });
+  m.sejak=j.t;ingat(m);
+  ket="Absensi harian tersinkron "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",timeZone:TZ})+".";
+  if(ubah){save();const e=document.activeElement;if(S.currentUser&&!(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))&&!document.querySelector(".mb.open"))main()}
+ }catch(e){ket="Absensi harian belum tersinkron: "+(e.message||"tidak ada sambungan")}
+ finally{sibuk=false;tulisKet()}
+}
+function tulisKet(){const e=document.getElementById("harKet");if(e)e.textContent=ket}
+const _save=save;
+save=function(){_save();if(!sibuk&&cfg()){clearTimeout(tunda);tunda=setTimeout(sinkron,3000)}};
+const _main=main;
+main=function(){
+ _main();const k=document.getElementById("snkCard");
+ if(tab==="pengaturan"&&k&&!document.getElementById("harKet"))k.insertAdjacentHTML("beforeend",'<p class="mu" id="harKet" style="margin-top:8px" role="status"></p>');
+ tulisKet();
+};
+if(window.Snk){
+ const putus=Snk.putus,manual=Snk.sinkron;
+ Snk.putus=()=>{putus();if(!cfg())localStorage.removeItem(KM)};
+ Snk.sinkron=async()=>{await manual();await sinkron()};
+}
+window.Harian={sinkron};
+window.addEventListener("online",sinkron);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sinkron()});
+setInterval(sinkron,60000);
+setTimeout(sinkron,1500);
+})();
+</script>
+<!-- versi 8.4 satu berkas -->
+<script>
+/* v8.5: versi data induk, QR acak wajib, penyimpanan */
+(function(){
+ const KV="absensi_induk_ver",of=window.fetch;
+ window.fetch=async function(u,o){
+  let b=null;
+  if(typeof u==="string"&&/^https:\/\/script\.google\.com\//.test(u)&&o&&typeof o.body==="string"){
+   try{b=JSON.parse(o.body)}catch(e){}
+   if(b&&b.aksi==="kirim"){b.basis=Number(localStorage.getItem(KV)||0);o=Object.assign({},o,{body:JSON.stringify(b)})}}
+  const r=await of.call(this,u,o);
+  if(b&&(b.aksi==="kirim"||b.aksi==="ambil")){r.clone().json().then(j=>{
+   if(j&&j.ok){const v=b.aksi==="ambil"?(j.data&&j.data.ver):j.ver;if(v!=null)try{localStorage.setItem(KV,String(v))}catch(e){}}}).catch(()=>{})}
+  return r};
+ function qrWajib(){
+  if(!S.currentUser||S.currentUser.role!=="admin")return;
+  let n=0;S.students.forEach(s=>{if(!s.qrCode){s.qrCode=rndQ();n++}});
+  if(n){save();toast(n+" siswa diberi kode QR acak. Cetak ulang kartu QR mereka.")}}
+ setInterval(qrWajib,4000);
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ setTimeout(()=>{try{let n=0;for(let i=0;i<localStorage.length;i++)n+=(localStorage.getItem(localStorage.key(i))||"").length;
+  if(n>3.5e6)toast("Penyimpanan HP hampir penuh. Unduh cadangan di menu Pengaturan.")}catch(e){}},6000);
+})();
+</script>
+<script>
+window.X8={cariS(q){q=String(q).toLowerCase();const a=document.getElementById("aS");if(!a)return;
+ a.innerHTML='<option value="">Siswa terkait (khusus akun siswa / orang tua)</option>'+act().filter(s=>(s.name+" "+s.nis+" "+s.cls).toLowerCase().includes(q)).map(s=>'<option value="'+esc(s.nis)+'">'+esc(s.name)+' \u2022 '+esc(s.cls)+' \u2022 NIS '+esc(s.nis)+'</option>').join("")}};
+</script>
+<script>
+/* v8.8: grafik batang tegak di rekap; kepala sekolah memakai data seluruh sekolah dari server */
+(function(){
+ const W={Hadir:"#16a34a",Terlambat:"#f59e0b",Izin:"#0ea5e9",Sakit:"#a855f7",Dinas:"#6366f1",Alpa:"#dc2626"};
+ const pc=p=>p>=90?"#16a34a":p>=75?"#f59e0b":"#dc2626";
+ const stO=e=>e?String(e).split("|")[0]:"";
+ const bulanDipilih=()=>{const i=document.querySelector("#main input[type=month]");return i&&/^\d{4}-\d{2}$/.test(i.value)?i.value:new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jayapura"}).slice(0,7)};
+ function bar(j,it,sat,mx,ket){
+  mx=mx||Math.max(1,...it.map(i=>i.v));
+  return '<div class="card gfk" style="margin-top:14px"><h3 style="margin-bottom:4px">'+esc(j)+'</h3>'+(ket?'<p class="mu" style="margin-bottom:8px">'+esc(ket)+'</p>':'')+
+  '<div class="tw"><div role="img" aria-label="'+esc(j+": "+it.map(i=>i.l+" "+i.v+sat).join(", "))+'" style="display:flex;align-items:flex-end;gap:6px;height:190px;min-width:'+it.length*40+'px;padding-top:6px">'+
+  it.map(i=>'<div style="flex:1;min-width:30px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--mu);text-align:center"><b style="color:var(--tx)">'+i.v+sat+'</b><i style="display:block;width:70%;max-width:44px;border-radius:6px 6px 0 0;background:'+(i.v?(i.c||"var(--a2)"):"var(--bd)")+';height:'+(i.v?Math.max(Math.round(i.v/mx*130),4):2)+'px;margin:3px 0"></i><span style="max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(i.l)+'</span></div>').join("")+'</div></div></div>'}
+ const daftar=()=>{const u=S.currentUser;return u.role==="ortu"||u.role==="siswa"?act().filter(s=>s.nis===u.nis):scoped()};
+ function dasar(ym,list){
+  const days=Object.keys(S.hist||{}).filter(d=>d.startsWith(ym)).sort(),tot={Hadir:0,Terlambat:0,Izin:0,Sakit:0,Dinas:0,Alpa:0},per=[];
+  days.forEach(d=>{let ok=0,n=0;list.forEach(s=>{const st=stO((S.hist[d]||{})[s.nis]);if(!st&&d===S.day)return;n++;if(st&&tot[st]!=null)tot[st]++;if(st==="Hadir"||st==="Terlambat"||st==="Dinas")ok++});
+   if(n){const p=Math.round(ok/n*100);per.push({l:String(+d.slice(8)),v:p,c:pc(p)})}});
+  return{per,tot}}
+ const SRV={};
+ async function srv(bulan){
+  let c;try{c=JSON.parse(localStorage.getItem("sinkron_cfg_v1")||"null")}catch(e){}
+  if(!c||!c.url||!c.k||!navigator.onLine)return null;
+  const k=bulan,t=Date.now();if(SRV[k]&&t-SRV[k].t<60000)return SRV[k].d;
+  const r=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({aksi:"rekap",kunci:c.k,bulan:bulan})}),j=await r.json();
+  if(!j||!j.ok)return null;SRV[k]={t:t,d:j};return j}
+ const _m=main;
+ main=function(){_m.apply(this,arguments);try{
+  const m=document.getElementById("main");if(!m||!S.currentUser)return;
+  m.querySelectorAll(".gfk").forEach(e=>e.remove());
+  const r=S.currentUser.role,anak=r==="ortu"||r==="siswa";let h="";
+  if(tab==="rekapkls"){const R=kelasRows().filter(x=>x.n);
+   if(R.length)h=bar("Persentase kehadiran per kelas (hari ini)",R.map(x=>({l:x.k,v:x.p,c:pc(x.p)})),"%",100,"Hijau 90% ke atas, kuning 75–89%, merah di bawah 75%.")}
+  else if(tab==="bulanan"||tab==="rekapsiswa"){const ym=bulanDipilih(),b=dasar(ym,daftar());
+   if(b.per.length){
+    if(!anak)h+=bar("Kehadiran per hari, "+ym,b.per,"%",100,"Persentase siswa yang hadir, terlambat, atau dinas pada tiap tanggal.");
+    h+=bar("Jumlah per status, "+ym,Object.keys(b.tot).map(k=>({l:k,v:b.tot[k],c:W[k]})),"",0,anak?"Rekap kehadiran ananda bulan ini.":"Total seluruh siswa pada bulan ini.")}}
+  else if(tab==="kguru"){let P=[];try{P=JSON.parse(localStorage.getItem("absensi_pel_v1")||"[]")}catch(e){}
+   const ym=bulanDipilih(),g={};
+   P.filter(x=>x&&typeof x.tgl==="string"&&x.tgl.startsWith(ym)).forEach(x=>{const k=x.gname||x.guru||"?";g[k]=(g[k]||0)+1});
+   const it=Object.keys(g).map(k=>({l:k,v:g[k]})).sort((a,b)=>b.v-a.v);
+   if(it.length)h=bar("Pertemuan mengajar per guru, "+ym,it,"",0,"Jumlah absensi kelas yang disimpan tiap guru.")}
+  if(h)m.insertAdjacentHTML("beforeend",h);
+  if(r==="kepsek"&&(tab==="bulanan"||tab==="kguru"))srv(bulanDipilih()).then(d=>{
+   if(!d||!document.getElementById("main"))return;const mm=document.getElementById("main");
+   const t0=tab,ym=bulanDipilih();let x="";
+   if(t0==="bulanan"){
+    if(d.hari.length)x+=bar("Kehadiran per hari, "+ym+" (seluruh sekolah)",d.hari.map(y=>{const p=y.n?Math.round(y.ok/y.n*100):0;return{l:String(+y.t.slice(8)),v:p,c:pc(p)}}),"%",100,"Dari server: persen siswa hadir, terlambat, atau dinas.");
+    if(d.hari.length)x+=bar("Jumlah per status, "+ym+" (seluruh sekolah)",Object.keys(d.status).map(k=>({l:k,v:d.status[k],c:W[k]})),"",0,"Dari server: total seluruh siswa.")}
+   else{const it=Object.keys(d.guru).map(k=>({l:k,v:d.guru[k]})).sort((a,b)=>b.v-a.v);
+    if(it.length)x=bar("Pertemuan mengajar per guru, "+ym+" (seluruh sekolah)",it,"",0,"Dari server: gabungan semua HP guru.")}
+   if(x&&tab===t0){mm.querySelectorAll(".gfk").forEach(e=>e.remove());mm.insertAdjacentHTML("beforeend",x)}}).catch(()=>{})}catch(e){}};
+})();
+</script>
 </body>
 </html>
